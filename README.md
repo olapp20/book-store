@@ -23,4 +23,4 @@ Ta hindab veebipoodi, mida on kerge kasutada ja mis võimaldab kiirelt leida soo
 
 ## Figma projekti link
 
-https://www.figma.com/files/team/1423268674689866084/all-projects?fuid=1422904765082321736
+https://www.figma.com/design/ii4Au4bb6UUhOJA8nwB7RH/Untitled?node-id=0-1&t=p5j6RsOB8boqgbXU-1
