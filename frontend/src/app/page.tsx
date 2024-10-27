@@ -1,26 +1,20 @@
-import Image from "next/image";
-
+"use client";
+import { useState } from "react";
+import Header from '../components/header/header'; // Adjust the path to match your structure
+import '../app/globals.css'
 
 
 export default function Home() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // Start as logged out for testing
+
+  // Toggle login state
+  const handleLoginLogout = () => {
+    setIsLoggedIn(!isLoggedIn);
+  };
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <header className="w-full flex flex-col shadow-md">
-      <div className="flex justify-between items-center p-4 bg-[#3A2F6F] text-white">
-          <h1 className="instrumentserif" style={{ fontSize: '28px' }}>Raamatupood</h1>
-          <button className="bg-[#E31A7E] rounded-full text-white rounded px-4 py-2 hover:bg-[#C40079] transition">
-            Logi välja
-          </button>
-        </div>
-      <div className="w-full bg-[#4AAEC5] py-3"> 
-        <nav className="flex justify-center gap-10">
-          <a href="#" className="hover:text-[#E31A7E]">Kultuur ja ühiskond</a>
-          <a href="#" className="hover:text-[#E31A7E]">Õppekirjandus</a>
-          <a href="#" className="hover:text-[#E31A7E]">Teaduskirjandus</a>
-          <a href="#" className="hover:text-[#E31A7E]">Hobid</a>
-        </nav>
-      </div>
-      </header>
+    <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
+      <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout}/>
 
       <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
         <div className="flex gap-4 items-center flex-col sm:flex-row">
@@ -34,7 +28,6 @@ export default function Home() {
           </a>
         </div>
       </main>
-
     </div>
   );
 }
