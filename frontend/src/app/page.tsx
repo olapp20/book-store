@@ -1,24 +1,21 @@
 "use client";
-
 import { useState } from "react";
+import Header from '../components/header/header'; // Adjust the path to match your structure
+import '../app/globals.css'
+
 
 export default function Home() {
-  const [data, setData] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // Start as logged out for testing
 
-  const handleRequest = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("http://localhost:8080/");
-      const result = await response.json();
-      window.open(`${result.url}?autoplay=1`, "_blank");
-    }  finally {
-      setLoading(false);
-    }
+  // Toggle login state
+  const handleLoginLogout = () => {
+    setIsLoggedIn(!isLoggedIn);
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
+      <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout}/>
+
       <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
         <div className="flex gap-4 items-center flex-col sm:flex-row">
           <button
