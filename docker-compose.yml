@@ -1,0 +1,52 @@
+services:
+  frontend-next:
+    container_name: frontend
+    build:
+      context: ./frontend
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    restart: always
+    ports:
+      - "80:3000"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./frontend/tailwind.config.ts
+        - action: rebuild
+          path: ./frontend/next.config.js
+        - action: rebuild
+          path: ./frontend/package.json
+  
+    # backend:
+    #   container_name: backend
+    #   build:
+    #     context: ./backend
+    #     args:
+    #       PORT: 4000
+    #   ports:
+    #     - "3000:4000"
+    #   develop:
+    #     watch:
+    #       - action: rebuild
+    #         path: ./backend
+    #         ignore:
+    #           - ./backend/.gitignore
+    #           - ./backend/README.md
+
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} && psql -U ${POSTGRES_USER} -d ${POSTGRES_DB} -c 'SELECT 1 FROM users LIMIT 1;'"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    ports:
+      - "${POSTGRES_PORT}:5432" # Expose PostgreSQL port to host
