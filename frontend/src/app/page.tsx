@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Header from '../components/header/header';
+import Footer from '../components/footer/footer';
 import '../app/globals.css';
 
 export default function Home() {
@@ -49,6 +50,7 @@ export default function Home() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }
