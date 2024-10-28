@@ -24,3 +24,32 @@ Ta hindab veebipoodi, mida on kerge kasutada ja mis võimaldab kiirelt leida soo
 ## Figma projekti link
 
 https://www.figma.com/design/ii4Au4bb6UUhOJA8nwB7RH/Untitled?node-id=0-1&t=p5j6RsOB8boqgbXU-1
+
+## Docker Compose juhend
+
+Projekti käivitamiseks Docker Compose abil:
+
+1. Veenduge, et teil on installitud Docker ja Docker Compose
+
+2. Kloonige projekt:
+   ```bash
+   git clone <projekti-url>
+   cd <projekti-kaust>
+   ```
+
+3. Käivitage Docker Compose:
+   ```bash
+   docker compose --file docker-compose.yml up -d
+   ```
+
+4. Frontendi taaskäivitamiseks:
+   ```bash
+   docker compose --file docker-compose.yml up -d frontend --build
+   ```
+
+5. Rakendus on nüüd kättesaadav aadressil `http://localhost:3000`
+
+5. Konteineri peatamiseks:
+   ```bash
+   docker compose down
+   ```

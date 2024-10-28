@@ -1,5 +1,5 @@
 services:
-  frontend-next:
+  frontend:
     container_name: frontend
     build:
       context: ./frontend

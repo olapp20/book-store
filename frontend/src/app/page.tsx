@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Header from '../components/header/header';
+import Header from '../components/header';
 import '../app/globals.css';
 
 export default function Home() {
