@@ -17,22 +17,14 @@ services:
           path: ./frontend/next.config.js
         - action: rebuild
           path: ./frontend/package.json
-  
-    # backend:
-    #   container_name: backend
-    #   build:
-    #     context: ./backend
-    #     args:
-    #       PORT: 4000
-    #   ports:
-    #     - "3000:4000"
-    #   develop:
-    #     watch:
-    #       - action: rebuild
-    #         path: ./backend
-    #         ignore:
-    #           - ./backend/.gitignore
-    #           - ./backend/README.md
+  backend:
+    container_name: backend
+    build:
+      context: ./backend
+      args:
+        PORT: 4000
+    ports:
+      - "3000:4000"
 
   postgres:
     image: postgres:13

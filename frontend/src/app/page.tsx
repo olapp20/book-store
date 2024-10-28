@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Header from '../components/header';
-import '../app/globals.css';
+import Header from "@/components/header";
+import "../globals.css";
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
