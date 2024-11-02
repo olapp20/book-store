@@ -1,10 +1,10 @@
-import Image from 'next/image';
+import Image, { StaticImageData } from 'next/image';
 
 interface BookCardProps {
   title: string;
   author: string;
   price: string;
-  imageUrl: string;
+  imageUrl: string | StaticImageData;
   offerLabel: string;
 }
 

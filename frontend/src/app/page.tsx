@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
-<<<<<<< HEAD
 import BookCard from '../components/books/bookcard';
 import '../app/globals.css';
-=======
-import './globals.css';
->>>>>>> main
+
+import PotterImage from '../components/books/pictures/Potter.jpg';
+import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
@@ -37,14 +36,14 @@ export default function Home() {
       title: "Book One",
       author: "Author One",
       price: "$10.00",
-      imageUrl: "components\books\pictures",
+      imageUrl: PotterImage,
       offerLabel: "Best Seller",
     },
     {
       title: "Book Two",
       author: "Author Two",
       price: "$12.00",
-      imageUrl: "/path/to/image2.jpg",
+      imageUrl: FiftyImage,
       offerLabel: "New Release",
     },
   ];
@@ -65,7 +64,7 @@ export default function Home() {
         {loading && <p>Loading...</p>}
         {data && (
           <div className="text-center">
-            <h2>Response:</h2>
+            <h2>Rasponse:</h2>
             <pre className="bg-gray-200 p-4 rounded text-black">
               {JSON.stringify(data, null, 2)}
             </pre>
@@ -80,8 +79,8 @@ export default function Home() {
               title={book.title}
               author={book.author}
               price={book.price}
-              // imageUrl={book.imageUrl} 
-              offerLabel={book.offerLabel} imageUrl={""}            />
+              imageUrl={book.imageUrl} 
+              offerLabel={book.offerLabel}            />
           ))}
         </div>
         
