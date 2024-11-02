@@ -3,8 +3,12 @@
 import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
+<<<<<<< HEAD
 import BookCard from '../components/books/bookcard';
 import '../app/globals.css';
+=======
+import './globals.css';
+>>>>>>> main
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
