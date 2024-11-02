@@ -76,6 +76,17 @@ func createTables() {
 
 // Handler functions
 func registerUser(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	// Handle preflight request
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
 	var user struct {
 		Username string `json:"username"`
 		Password string `json:"password"`
@@ -112,6 +123,17 @@ func registerUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func loginUser(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	// Handle preflight request
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
 	var creds struct {
 		Username string `json:"username"`
 		Password string `json:"password"`
@@ -147,10 +169,22 @@ func loginUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Return user ID on successful login
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]int{"user_id": user.ID})
 }
 
 func addBook(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	// Handle preflight request
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
 	var book struct {
 		UserID      int     `json:"user_id"`
 		Title       string  `json:"title"`
@@ -175,10 +209,16 @@ func addBook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]int{"book_id": bookID})
 }
 
 func getBooks(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "GET")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
 	rows, err := db.Query(`
 		SELECT b.id, b.title, b.description, b.price, b.created_at, u.username
 		FROM books b
@@ -218,10 +258,16 @@ func getBooks(w http.ResponseWriter, r *http.Request) {
 		books = append(books, book)
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(books)
 }
 
 func getBooksByTag(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "GET")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
 	tag := r.URL.Query().Get("tag")
 	if tag == "" {
 		http.Error(w, "Tag parameter required", http.StatusBadRequest)
@@ -268,10 +314,22 @@ func getBooksByTag(w http.ResponseWriter, r *http.Request) {
 		books = append(books, book)
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(books)
 }
 
 func addFeedback(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	// Handle preflight request
+	if r.Method == "OPTIONS" {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
 	var feedback struct {
 		UserID         *int   `json:"user_id"` // Make UserID optional by using pointer
 		Likes          string `json:"likes"`
@@ -298,6 +356,11 @@ func addFeedback(w http.ResponseWriter, r *http.Request) {
 }
 
 func getFeedback(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "GET")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
 	rows, err := db.Query(`
 		SELECT f.id, f.likes, f.dislikes, f.recommendation, f.created_at, u.username
 		FROM feedback f
@@ -337,6 +400,7 @@ func getFeedback(w http.ResponseWriter, r *http.Request) {
 		feedbacks = append(feedbacks, feedback)
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(feedbacks)
 }
 
@@ -363,7 +427,7 @@ func main() {
 	// Create tables
 	createTables()
 
-	// Define handlers (these need to be implemented)
+	// Define handlers
 	http.HandleFunc("/register", registerUser)
 	http.HandleFunc("/login", loginUser)
 	http.HandleFunc("/addBook", addBook)
