@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
-import '../app/globals.css';
+import './globals.css';
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
