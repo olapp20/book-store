@@ -12,6 +12,9 @@ import Footer from '../../components/footer/footer';
 const Feedback: NextPage = () => {
     const [isFeedbackSuccessOpen, setFeedbackSuccessOpen] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [likesInput, setLikesInput] = useState('');
+    const [dislikesInput, setDislikesInput] = useState('');
+    const [recommendationValue, setRecommendationValue] = useState<boolean | null>(null);
     const router = useRouter();
 
     const openFeedbackSuccess = useCallback(() => {
@@ -41,22 +44,46 @@ const Feedback: NextPage = () => {
                     <div className={styles.likesContainer}>
                         <div className={styles.likesText}>Mis meeldib?</div>
                         <div className={styles.likesDivider} />
-                        <textarea className={styles.feedbackInput} placeholder="Kirjuta oma vastus siia" />
+                        <textarea 
+                            className={styles.feedbackInput} 
+                            placeholder="Kirjuta oma vastus siia"
+                            value={likesInput}
+                            onChange={(e) => setLikesInput(e.target.value)}
+                        />
                     </div>
                     <div className={styles.dislikesContainer}>
                         <div className={styles.dislikesText}>Mis ei meeldi?</div>
                         <div className={styles.dislikesDivider} />
-                        <textarea className={styles.feedbackInput} placeholder="Kirjuta oma vastus siia" />
+                        <textarea 
+                            className={styles.feedbackInput} 
+                            placeholder="Kirjuta oma vastus siia"
+                            value={dislikesInput}
+                            onChange={(e) => setDislikesInput(e.target.value)}
+                        />
                     </div>
                     <div className={styles.recommendationContainer}>
                         <div className={styles.recommendationText}>Soovitaksite sõbrale?</div>
                         <div className={styles.checkboxes}>
                             <label className={styles.option}>
-                                <input type="radio" name="recommendation" className={styles.radioInput} />
+                                <input 
+                                    type="radio" 
+                                    name="recommendation" 
+                                    className={styles.radioInput}
+                                    value="true"
+                                    checked={recommendationValue === true}
+                                    onChange={(e) => setRecommendationValue(true)}
+                                />
                                 <span className={styles.radioLabel}>Jah</span>
                             </label>
                             <label className={styles.option}>
-                                <input type="radio" name="recommendation" className={styles.radioInput} />
+                                <input 
+                                    type="radio" 
+                                    name="recommendation" 
+                                    className={styles.radioInput}
+                                    value="false"
+                                    checked={recommendationValue === false}
+                                    onChange={(e) => setRecommendationValue(false)}
+                                />
                                 <span className={styles.radioLabel}>Ei</span>
                             </label>
                         </div>
@@ -66,7 +93,26 @@ const Feedback: NextPage = () => {
                     </div>
                     {isFeedbackSuccessOpen && (
                     <PortalPopup onOutsideClick={closeFeedbackSuccess}>
-                        <FeedbackSuccess onClose={closeFeedbackSuccess} /> {/* Pass close function here */}
+                        <FeedbackSuccess onClose={async () => {
+                            try {
+                                const response = await fetch('http://localhost:8080/addFeedback', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        likes: likesInput,
+                                        dislikes: dislikesInput,
+                                        recommendation: recommendationValue
+                                    })
+                                });
+                                if (response.ok) {
+                                    closeFeedbackSuccess();
+                                }
+                            } catch (error) {
+                                console.error('Error submitting feedback:', error);
+                            }
+                        }} />
                     </PortalPopup>
                     )}
                 </div>

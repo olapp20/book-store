@@ -22,14 +22,18 @@ COPY . .
 # Set necessary environmet variables needed for our image and build the API server.
 RUN go build -ldflags="-s -w -extldflags "-static"" -o apiserver .
 
-FROM scratch
+# Use alpine as the base image instead of scratch to include required runtime libraries
+FROM alpine:latest
 
-# Copy binary and config files from /build to root folder of scratch container.
+# Copy binary and config files from /build to root folder of alpine container.
 COPY --from=builder ["/build/apiserver", "/apiserver"]
 #COPY migrations /migrations
 
 ARG PORT
 ENV PORT=${PORT}
+
+# Add a health check to ensure the database is ready before starting the server
+HEALTHCHECK CMD nc -z localhost 5432 || exit 1
 
 # Command to run when starting the container.
 ENTRYPOINT ["/apiserver"]
