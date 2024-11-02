@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
+import BookCard from '../components/books/bookcard';
 import '../app/globals.css';
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
-
   const [data, setData] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -26,6 +26,24 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+  // Sample data for two books
+  const books = [
+    {
+      title: "Book One",
+      author: "Author One",
+      price: "$10.00",
+      imageUrl: "components\books\pictures",
+      offerLabel: "Best Seller",
+    },
+    {
+      title: "Book Two",
+      author: "Author Two",
+      price: "$12.00",
+      imageUrl: "/path/to/image2.jpg",
+      offerLabel: "New Release",
+    },
+  ];
 
   return (
     <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
@@ -49,6 +67,20 @@ export default function Home() {
             </pre>
           </div>
         )}
+
+        {/* Book cards section */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+          {books.map((book, index) => (
+            <BookCard 
+              key={index}
+              title={book.title}
+              author={book.author}
+              price={book.price}
+              // imageUrl={book.imageUrl} 
+              offerLabel={book.offerLabel} imageUrl={""}            />
+          ))}
+        </div>
+        
       </main>
       <Footer />
     </div>

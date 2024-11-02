@@ -2,13 +2,8 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
-	"log"
 	"net/http"
-	"os"
 
-	"github.com/jmoiron/sqlx"
-	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 )
 
@@ -23,11 +18,12 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(response)
 	})
-	sqlxConnect()
+	// sqlxConnect()
 	// Start the server on port 8080
 	http.ListenAndServe(":8080", nil)
 }
 
+/*
 type User struct {
 	Name  string `db:"username"`
 	Email string `db:"email"`
@@ -68,4 +64,6 @@ func sqlxConnect() {
 		}
 		log.Printf("%#v\n", place)
 	}
+
 }
+*/
