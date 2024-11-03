@@ -15,9 +15,9 @@ const BookCard: React.FC<BookCardProps> = ({ title, author, price, imageUrl, off
       <div className="w-full h-auto mb-4">
         <Image 
           src={imageUrl} 
-          alt={title} 
+          alt={title}
           width={300} 
-          height={450} 
+          height={450}
           className="w-full rounded-lg"
           layout="responsive"
         />

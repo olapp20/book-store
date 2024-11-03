@@ -75,3 +75,5 @@ vendor/
 .idea/
 
 **/.idea/
+
+postgres_data

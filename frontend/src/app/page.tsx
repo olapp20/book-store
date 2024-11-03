@@ -33,18 +33,18 @@ export default function Home() {
   // Sample data for two books
   const books = [
     {
-      title: "Book One",
-      author: "Author One",
+      title: "Harry Potter",
+      author: "Rowling",
       price: "$10.00",
       imageUrl: PotterImage,
-      offerLabel: "Best Seller",
+      offerLabel: "Kuupakkumine",
     },
     {
-      title: "Book Two",
-      author: "Author Two",
+      title: "Fifty shades",
+      author: "??",
       price: "$12.00",
       imageUrl: FiftyImage,
-      offerLabel: "New Release",
+      offerLabel: "Nädalapakkumine",
     },
   ];
 
