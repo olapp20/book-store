@@ -36,20 +36,28 @@ Projekti käivitamiseks Docker Compose abil:
    git clone <projekti-url>
    cd <projekti-kaust>
    ```
+3. Kopeerige .env.template .env file:
+   ```bash
+   cp .env.template .env
+   cd backend
+   cp .env.template .env
+   cd ..
+   ```
 
-3. Käivitage Docker Compose:
+
+4. Käivitage Docker Compose:
    ```bash
    docker compose --file docker-compose.yml up -d
    ```
 
-4. Frontendi taaskäivitamiseks:
+5. Frontendi taaskäivitamiseks (saab ka eraldi teha samamoodi backendile):
    ```bash
    docker compose --file docker-compose.yml up -d frontend --build
    ```
 
-5. Rakendus on nüüd kättesaadav aadressil `http://localhost:3000`
+6. Rakendus on nüüd kättesaadav aadressil `http://localhost:3000`
 
-5. Konteineri peatamiseks:
+7. Konteineri peatamiseks:
    ```bash
    docker compose down
    ```
