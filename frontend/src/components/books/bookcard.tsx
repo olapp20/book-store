@@ -10,14 +10,12 @@ interface BookCardProps {
 
 const BookCard: React.FC<BookCardProps> = ({ title, author, price, imageUrl, offerLabel }) => {
   return (
-    <div className="max-w-xs p-4 bg-white rounded-lg shadow-md">
-      <h3 className="text-pink-600 font-semibold text-lg mb-2">{offerLabel}</h3>
-      <div className="w-full h-auto mb-4">
+    <div className="max-w p-8 bg-white rounded-lg shadow-md">
+      <h3 className="text-pink-600 font-semibold text-2xl mb-10">{offerLabel}</h3>
+      <div className="w-[300px] h-[450px] mb-8">
         <Image 
           src={imageUrl} 
           alt={title}
-          width={300} 
-          height={450}
           className="w-full rounded-lg"
           layout="responsive"
         />

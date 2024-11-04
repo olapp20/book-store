@@ -6,7 +6,7 @@ import Footer from '../components/footer/footer';
 import BookCard from '../components/books/bookcard';
 import '../app/globals.css';
 
-import PotterImage from '../components/books/pictures/Potter.jpg';
+import PotterImage from '../components/books/pictures/Potter.webp';
 import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
 export default function Home() {
@@ -51,8 +51,8 @@ export default function Home() {
   return (
     <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
       <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
+      <main className="flex flex-col gap-2 row-start-2 items-center sm:items-start">
+        <div className="flex gap-2 items-center flex-col sm:flex-row">
           <button
             className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
             onClick={handleRequest}
@@ -72,7 +72,7 @@ export default function Home() {
         )}
 
         {/* Book cards section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-52">
           {books.map((book, index) => (
             <BookCard 
               key={index}
