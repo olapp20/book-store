@@ -75,5 +75,6 @@ vendor/
 .idea/
 
 **/.idea/
-
-postgres_data
+/postgres_data/
+init.sql
+node_modules/
