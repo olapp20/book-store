@@ -3,11 +3,14 @@
 import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
-import './globals.css';
+import BookCard from '../components/books/bookcard';
+import '../app/globals.css';
+
+import PotterImage from '../components/books/pictures/Potter.webp';
+import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
-
   const [data, setData] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -27,11 +30,29 @@ export default function Home() {
     }
   };
 
+  // Sample data for two books
+  const books = [
+    {
+      title: "Harry Potter",
+      author: "Rowling",
+      price: "$10.00",
+      imageUrl: PotterImage,
+      offerLabel: "Kuupakkumine",
+    },
+    {
+      title: "Fifty shades",
+      author: "??",
+      price: "$12.00",
+      imageUrl: FiftyImage,
+      offerLabel: "Nädalapakkumine",
+    },
+  ];
+
   return (
     <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
       <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
+      <main className="flex flex-col gap-2 row-start-2 items-center sm:items-start">
+        <div className="flex gap-2 items-center flex-col sm:flex-row">
           <button
             className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
             onClick={handleRequest}
@@ -43,12 +64,26 @@ export default function Home() {
         {loading && <p>Loading...</p>}
         {data && (
           <div className="text-center">
-            <h2>Response:</h2>
+            <h2>Rasponse:</h2>
             <pre className="bg-gray-200 p-4 rounded text-black">
               {JSON.stringify(data, null, 2)}
             </pre>
           </div>
         )}
+
+        {/* Book cards section */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-52">
+          {books.map((book, index) => (
+            <BookCard 
+              key={index}
+              title={book.title}
+              author={book.author}
+              price={book.price}
+              imageUrl={book.imageUrl} 
+              offerLabel={book.offerLabel}            />
+          ))}
+        </div>
+        
       </main>
       <Footer />
     </div>
