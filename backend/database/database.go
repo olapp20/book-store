@@ -9,7 +9,7 @@ import (
 var db *sql.DB
 
 /*
-See siin kaoks ideaalis lõpuks ära.
+createTables kaoks ideaalis lõpuks ära.
 
 Plaan on genereerida tabeli tegemise string vastavalt sellele mis "models" failides on.
 Seega saaks lihtsalt muuta models faili sisu, ning uue sisuga tabeleid genereerida. Ilma, et mingeid stringe
