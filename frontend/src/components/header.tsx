@@ -1,7 +1,9 @@
-import { MdOutlineShoppingCart } from "react-icons/md";
-import { CgProfile } from "react-icons/cg";
+// components/Header.tsx
+import { useState } from 'react';
+import { MdOutlineShoppingCart } from 'react-icons/md';
+import { CgProfile } from 'react-icons/cg';
 import Link from 'next/link';
-import React from 'react';
+import AuthPopup from './login/login_register';
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -9,6 +11,20 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
+  const [isAuthPopupOpen, setAuthPopupOpen] = useState(false);
+
+  const handleProfileClick = () => {
+    if (!isLoggedIn) {
+      setAuthPopupOpen(true); // Show popup if not logged in
+    } else {
+      onLoginLogout(); // Log out if already logged in
+    }
+  };
+
+  const closeAuthPopup = () => {
+    setAuthPopupOpen(false);
+  };
+
   return (
     <header className="w-full flex flex-col shadow-md">
       <div className="flex justify-between items-center p-4 bg-[#3A2F6F] text-white">
@@ -16,18 +32,9 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
           Raamatupood
         </Link>
         <div className="flex items-center ml-auto gap-4">
-          {isLoggedIn ? (
-            <button
-              onClick={onLoginLogout}
-              className="bg-[#E31A7E] rounded-full text-white px-4 py-2 hover:bg-[#C40079] transition"
-            >
-              Logi välja
-            </button>
-          ) : (
-            <div className="cursor-pointer text-white hover:text-[#E31A7E]" onClick={onLoginLogout}>
-               <CgProfile size={32} />
-            </div>
-          )}
+          <div className="cursor-pointer text-white hover:text-[#E31A7E]" onClick={handleProfileClick}>
+            <CgProfile size={32} />
+          </div>
           <Link href="#" className="flex items-center gap-2 hover:text-[#E31A7E]">
             <MdOutlineShoppingCart size={32} />
           </Link>
@@ -47,6 +54,9 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
           )}
         </nav>
       </div>
+
+      {/* Render AuthPopup if open */}
+      {isAuthPopupOpen && <AuthPopup onClose={closeAuthPopup} />}
     </header>
   );
 };
