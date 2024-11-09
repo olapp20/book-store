@@ -25,6 +25,8 @@ export default function Home() {
       const result = await response.json();
       window.open(`${result.url}?autoplay=1`, "_blank");
       setData(result);
+    } catch (error) {
+      
     } finally {
       setLoading(false);
     }
@@ -52,7 +54,6 @@ export default function Home() {
     <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
       <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
       <main className="flex flex-col gap-2 row-start-2 items-center sm:items-start">
-
 
         {loading && <p>Loading...</p>}
         {data && (
