@@ -47,12 +47,12 @@ Projekti käivitamiseks Docker Compose abil:
 
 4. Käivitage Docker Compose:
    ```bash
-   docker compose --file docker-compose.yml up -d
+   docker compose up
    ```
 
 5. Frontendi taaskäivitamiseks (saab ka eraldi teha samamoodi backendile):
    ```bash
-   docker compose --file docker-compose.yml up -d frontend --build
+   docker compose up -d frontend --build
    ```
 
 6. Rakendus on nüüd kättesaadav aadressil `http://localhost:3000`

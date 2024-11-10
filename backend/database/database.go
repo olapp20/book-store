@@ -52,7 +52,6 @@ func ConnectToDatabase() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer Db.Close()
 
 	// Test database connection
 	err = Db.Ping()
@@ -67,7 +66,7 @@ func QueryDatabase(query string) (*sql.Rows, error) {
 func tableExists(tablename string) (bool, error) {
 	// Check if tables already exist
 	var exists bool
-	query := fmt.Sprintf("SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = '%s')", tablename)
+	query := "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = $1)"
 	err := Db.QueryRow(query, tablename).Scan(&exists)
 
 	if err != nil {

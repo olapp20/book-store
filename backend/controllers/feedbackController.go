@@ -28,10 +28,18 @@ func AddFeedback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// If UserID is 0, set it to NULL in the database
+	var userID interface{}
+	if feedback.UserID == 0 {
+		userID = nil
+	} else {
+		userID = feedback.UserID
+	}
+
 	_, err := database.Db.Exec(`
 		INSERT INTO feedback (user_id, likes, dislikes, recommendation)
 		VALUES ($1, $2, $3, $4)
-	`, feedback.UserID, feedback.Likes, feedback.Dislikes, feedback.Recommendation)
+	`, userID, feedback.Likes, feedback.Dislikes, feedback.Recommendation)
 
 	if err != nil {
 		http.Error(w, "Error adding feedback", http.StatusInternalServerError)
