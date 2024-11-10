@@ -8,4 +8,5 @@ type User struct {
 	Username     string    `json:"username"`      // The user's username
 	PasswordHash string    `json:"password_hash"` // The hashed password for the user
 	CreatedAt    time.Time `json:"created_at"`    // Timestamp for when the user was created (optional, if you're tracking creation time)
+	Password     string    `json:"password"`      // password
 }
