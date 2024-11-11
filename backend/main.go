@@ -1,6 +1,7 @@
 package main
 
 import (
+	"backend/database"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -14,64 +15,10 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var db *sql.DB
-
 func createTables() {
-	// Check if tables already exist
-	var exists bool
-	err := db.QueryRow("SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'users')").Scan(&exists)
-	if err != nil {
-		log.Fatalf("Error checking if tables exist: %v", err)
-	}
-
-	if exists {
-		log.Println("Tables already exist, skipping creation")
-		return
-	}
-
-	// Create users table
-	createUsersTableSQL := `CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        username VARCHAR(100) UNIQUE NOT NULL,
-        password_hash TEXT NOT NULL
-    );`
-
-	_, err = db.Exec(createUsersTableSQL)
-	if err != nil {
-		log.Fatalf("Error creating users table: %v", err)
-	}
-
-	// Create books table
-	createBooksTableSQL := `CREATE TABLE IF NOT EXISTS books (
-        id SERIAL PRIMARY KEY,
-        user_id INT REFERENCES users(id),
-        title VARCHAR(255) NOT NULL,
-        description TEXT,
-        price DECIMAL(10, 2),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );`
-
-	_, err = db.Exec(createBooksTableSQL)
-	if err != nil {
-		log.Fatalf("Error creating books table: %v", err)
-	}
-
-	// Create feedback table
-	createFeedbackTableSQL := `CREATE TABLE IF NOT EXISTS feedback (
-        id SERIAL PRIMARY KEY,
-        user_id INT REFERENCES users(id) NULL,
-        likes TEXT,
-        dislikes TEXT,
-        recommendation BOOLEAN,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );`
-
-	_, err = db.Exec(createFeedbackTableSQL)
-	if err != nil {
-		log.Fatalf("Error creating feedback table: %v", err)
-	}
-
-	log.Println("Tables created successfully")
+	database.CreateBooksTableSQL()
+	database.CreateFeedbackTableSQL()
+	database.CreateUsersTableSQL()
 }
 
 // Handler functions
@@ -105,7 +52,7 @@ func registerUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Insert user into database
-	_, err = db.Exec(`
+	_, err = database.Db.Exec(`
 		INSERT INTO users (username, password_hash)
 		VALUES ($1, $2)
 	`, user.Username, string(hashedPassword))
@@ -149,13 +96,13 @@ func loginUser(w http.ResponseWriter, r *http.Request) {
 		PasswordHash string
 	}
 
-	err := db.QueryRow(`
+	err := database.Db.QueryRow(`
 		SELECT id, password_hash 
 		FROM users 
 		WHERE username = $1
 	`, creds.Username).Scan(&user.ID, &user.PasswordHash)
 
-	if err == sql.ErrNoRows {
+	if err == database.GetSqlErrNoRows() {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	} else if err != nil {
@@ -198,7 +145,7 @@ func addBook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var bookID int
-	err := db.QueryRow(`
+	err := database.Db.QueryRow(`
 		INSERT INTO books (user_id, title, description, price)
 		VALUES ($1, $2, $3, $4)
 		RETURNING id
@@ -219,7 +166,7 @@ func getBooks(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Methods", "GET")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
-	rows, err := db.Query(`
+	rows, err := database.Db.Query(`
 		SELECT b.id, b.title, b.description, b.price, b.created_at, u.username
 		FROM books b
 		JOIN users u ON b.user_id = u.id
@@ -274,7 +221,7 @@ func getBooksByTag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := db.Query(`
+	rows, err := database.Db.Query(`
 		SELECT b.id, b.title, b.description, b.price, b.created_at, u.username
 		FROM books b
 		JOIN users u ON b.user_id = u.id
@@ -342,7 +289,7 @@ func addFeedback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := db.Exec(`
+	_, err := database.Db.Exec(`
 		INSERT INTO feedback (user_id, likes, dislikes, recommendation)
 		VALUES ($1, $2, $3, $4)
 	`, feedback.UserID, feedback.Likes, feedback.Dislikes, feedback.Recommendation)
@@ -361,7 +308,7 @@ func getFeedback(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Methods", "GET")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 
-	rows, err := db.Query(`
+	rows, err := database.Db.Query(`
 		SELECT f.id, f.likes, f.dislikes, f.recommendation, f.created_at, u.username
 		FROM feedback f
 		LEFT JOIN users u ON f.user_id = u.id
@@ -412,21 +359,20 @@ func main() {
 		os.Getenv("POSTGRES_DB"))
 
 	var err error
-	db, err = sql.Open("postgres", connStr)
+	database.Db, err = sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+	defer database.Db.Close()
 
 	// Test database connection
-	err = db.Ping()
+	err = database.Db.Ping()
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
 
 	// Create tables
 	createTables()
-
 	// Define handlers
 	http.HandleFunc("/register", registerUser)
 	http.HandleFunc("/login", loginUser)
