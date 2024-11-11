@@ -26,6 +26,7 @@ const AuthPopup: React.FC<AuthPopupProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+
       <div ref={popupRef} className="relative bg-white rounded-lg w-full max-w-md mx-4 p-6">
         <button onClick={onClose} className="absolute top-2 right-4 text-[#E31A7E] text-4xl">
           &times;
