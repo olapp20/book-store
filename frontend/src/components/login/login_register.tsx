@@ -55,13 +55,53 @@ const AuthPopup: React.FC<AuthPopupProps> = ({ onClose }) => {
 
 // Login Form Component
 const LoginForm: React.FC = () => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:8080/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (response.ok) {
+        // Handle successful login
+        console.log('Login successful');
+      } else {
+        // Handle login error
+        console.error('Login failed');
+      }
+    } catch (error) {
+      console.error('Error during login:', error);
+    }
+  };
+
   return (
-    <form className="mt-4 space-y-4 text-black">
+    <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-black">
       <div>
-        <input type="Email" className="w-full border rounded px-3 py-2 mt-2" placeholder="Email" required />
+        <input 
+          type="text" 
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          className="w-full border rounded px-3 py-2 mt-2" 
+          placeholder="Username" 
+          required 
+        />
       </div>
       <div>
-        <input type="password" className="w-full border rounded px-3 py-2 mt-2 mb-2" placeholder="Parool" required />
+        <input 
+          type="password" 
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full border rounded px-3 py-2 mt-2 mb-2" 
+          placeholder="Parool" 
+          required 
+        />
       </div>
       <div className='flex justify-center'>
         <button type="submit" className="bg-[#E31A7E] text-white rounded-full px-4 py-3 mt-2 hover:bg-[#C40079] transition">
@@ -74,13 +114,53 @@ const LoginForm: React.FC = () => {
 
 // Register Form Component
 const RegisterForm: React.FC = () => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:8080/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (response.ok) {
+        // Handle successful registration
+        console.log('Registration successful');
+      } else {
+        // Handle registration error
+        console.error('Registration failed');
+      }
+    } catch (error) {
+      console.error('Error during registration:', error);
+    }
+  };
+
   return (
-    <form className="mt-4 space-y-4 text-black">
+    <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-black">
       <div>
-        <input type="email" className="w-full border rounded px-3 py-2 mt-2" placeholder="Email" required />
+        <input 
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          className="w-full border rounded px-3 py-2 mt-2" 
+          placeholder="Username" 
+          required 
+        />
       </div>
       <div>
-        <input type="password" className="w-full border rounded px-3 py-2 mt-2 mb-2" placeholder="Parool" required />
+        <input 
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full border rounded px-3 py-2 mt-2 mb-2" 
+          placeholder="Parool" 
+          required 
+        />
       </div>
       <div className='flex justify-center'>
         <button type="submit" className="bg-[#E31A7E] text-white rounded-full px-4 py-3 mt-2 hover:bg-[#C40079] transition">
