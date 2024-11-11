@@ -17,10 +17,11 @@ var userTableCreation = `CREATE TABLE IF NOT EXISTS users (
 
 var booksTableCreation = `CREATE TABLE IF NOT EXISTS books (
         id SERIAL PRIMARY KEY,
-        user_id INT REFERENCES users(id),
+        user_id INT REFERENCES users(id) NULL,
         title VARCHAR(255) NOT NULL,
         description TEXT,
         price DECIMAL(10, 2),
+        picture BYTEA,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );`
 var feedbackTableCreation = `CREATE TABLE IF NOT EXISTS feedback (
