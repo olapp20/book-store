@@ -8,16 +8,18 @@ import (
 	"net/http"
 	"os"
 
-	_ "github.com/lib/pq"
+	"github.com/gorilla/sessions"
 )
 
+var store = sessions.NewCookieStore([]byte(os.Getenv("SESSION_SECRET")))
+
 func main() {
-	// Connect to postgress database
+	// Connect to PostgreSQL database
 	database.ConnectToDatabase()
 	// Create tables (if needed)
 	database.CreateTables()
 	// Setup routes
-	routers.SetupRoutes()
+	routers.SetupRoutes(store)
 
 	port := os.Getenv("PORT")
 	if port == "" {

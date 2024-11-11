@@ -1,10 +1,13 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
 
 interface AuthPopupProps {
   onClose: () => void;
+  onLogin?: () => void;
 }
 
-const AuthPopup: React.FC<AuthPopupProps> = ({ onClose }) => {
+const AuthPopup: React.FC<AuthPopupProps> = ({ onClose, onLogin }) => {
   const [isLoginActive, setIsLoginActive] = useState(true);
   const popupRef = useRef<HTMLDivElement>(null);
 
@@ -47,19 +50,21 @@ const AuthPopup: React.FC<AuthPopupProps> = ({ onClose }) => {
         </div>
 
         {/* Forms */}
-        {isLoginActive ? <LoginForm /> : <RegisterForm />}
+        {isLoginActive ? <LoginForm onClose={onClose} onLogin={onLogin} /> : <RegisterForm />}
       </div>
     </div>
   );
 };
 
 // Login Form Component
-const LoginForm: React.FC = () => {
+const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ onClose, onLogin }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     try {
       const response = await fetch('http://localhost:8080/login', {
         method: 'POST',
@@ -70,26 +75,39 @@ const LoginForm: React.FC = () => {
       });
 
       if (response.ok) {
-        // Handle successful login
-        console.log('Login successful');
+        const data = await response.json();
+        // Store user data in sessionStorage
+        sessionStorage.setItem('user', JSON.stringify({
+          username: data.username,
+          isLoggedIn: true
+        }));
+        console.log('Sisselogimine õnnestus');
+        if (onLogin) onLogin();
+        onClose();
       } else {
-        // Handle login error
-        console.error('Login failed');
+        const data = await response.text();
+        setError(data || 'Sisselogimine ebaõnnestus. Palun kontrollige oma kasutajanime ja parooli.');
       }
     } catch (error) {
-      console.error('Error during login:', error);
+      setError('Võrgu viga. Palun proovige uuesti.');
+      console.error('Viga sisselogimisel:', error);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-black">
+      {error && (
+        <div className="text-red-500 text-center mb-4">
+          {error}
+        </div>
+      )}
       <div>
         <input 
           type="text" 
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           className="w-full border rounded px-3 py-2 mt-2" 
-          placeholder="Username" 
+          placeholder="Kasutajanimi" 
           required 
         />
       </div>
@@ -116,9 +134,11 @@ const LoginForm: React.FC = () => {
 const RegisterForm: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     try {
       const response = await fetch('http://localhost:8080/register', {
         method: 'POST',
@@ -129,26 +149,37 @@ const RegisterForm: React.FC = () => {
       });
 
       if (response.ok) {
-        // Handle successful registration
-        console.log('Registration successful');
+        const data = await response.json();
+        // Store user data in sessionStorage after successful registration
+        sessionStorage.setItem('user', JSON.stringify({
+          username: data.username,
+          isLoggedIn: true
+        }));
+        console.log('Registreerimine õnnestus');
       } else {
-        // Handle registration error
-        console.error('Registration failed');
+        const data = await response.text();
+        setError(data || 'Registreerimine ebaõnnestus. Palun proovige uuesti.');
       }
     } catch (error) {
-      console.error('Error during registration:', error);
+      setError('Võrgu viga. Palun proovige uuesti.');
+      console.error('Viga registreerimisel:', error);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-black">
+      {error && (
+        <div className="text-red-500 text-center mb-4">
+          {error}
+        </div>
+      )}
       <div>
         <input 
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           className="w-full border rounded px-3 py-2 mt-2" 
-          placeholder="Username" 
+          placeholder="Kasutajanimi" 
           required 
         />
       </div>

@@ -25,6 +25,11 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
     setAuthPopupOpen(false);
   };
 
+  const handleLoginSuccess = () => {
+    onLoginLogout(); // Update login state
+    closeAuthPopup(); // Close the popup
+  };
+
   return (
     <header className="w-full flex flex-col shadow-md">
       <div className="flex justify-between items-center p-4 bg-[#3A2F6F] text-white">
@@ -56,7 +61,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       </div>
 
       {/* Render AuthPopup if open */}
-      {isAuthPopupOpen && <AuthPopup onClose={closeAuthPopup} />}
+      {isAuthPopupOpen && <AuthPopup onClose={closeAuthPopup} onLogin={handleLoginSuccess} />}
     </header>
   );
 };
