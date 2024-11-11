@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"os"
 )
 
 var Db *sql.DB
@@ -31,22 +32,41 @@ var feedbackTableCreation = `CREATE TABLE IF NOT EXISTS feedback (
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );`
 
-func CreateUsersTableSQL() {
+func CreateTables() {
 	createTableSQL("users")
-}
-func CreateBooksTableSQL() {
 	createTableSQL("books")
-}
-func CreateFeedbackTableSQL() {
 	createTableSQL("feedback")
 }
 func GetSqlErrNoRows() error {
 	return sql.ErrNoRows
 }
+func ConnectToDatabase() {
+	// Use environment variables from docker-compose
+	connStr := fmt.Sprintf("user=%s password=%s dbname=%s host=postgres sslmode=disable",
+		os.Getenv("POSTGRES_USER"),
+		os.Getenv("POSTGRES_PASSWORD"),
+		os.Getenv("POSTGRES_DB"))
+
+	var err error
+	Db, err = sql.Open("postgres", connStr)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Test database connection
+	err = Db.Ping()
+	if err != nil {
+		log.Fatal("Failed to connect to database:", err)
+	}
+}
+
+func QueryDatabase(query string) (*sql.Rows, error) {
+	return Db.Query(query)
+}
 func tableExists(tablename string) (bool, error) {
 	// Check if tables already exist
 	var exists bool
-	query := fmt.Sprintf("SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = '%s')", tablename)
+	query := "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = $1)"
 	err := Db.QueryRow(query, tablename).Scan(&exists)
 
 	if err != nil {
