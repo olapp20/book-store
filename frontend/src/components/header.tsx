@@ -1,4 +1,3 @@
-// components/Header.tsx
 import { useState } from 'react';
 import { MdOutlineShoppingCart } from 'react-icons/md';
 import { CgProfile } from 'react-icons/cg';
@@ -42,7 +41,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       </div>
       <div className="w-full bg-[#4AAEC5] py-3">
         <nav className="flex justify-center gap-10">
-          <Link href="#" className="hover:text-[#E31A7E]">Kultuur ja ühiskond</Link>
+          <Link href="/tootevaade" className="hover:text-[#E31A7E]">Kultuur ja ühiskond</Link>
           <Link href="#" className="hover:text-[#E31A7E]">Õppekirjandus</Link>
           <Link href="#" className="hover:text-[#E31A7E]">Teaduskirjandus</Link>
           <Link href="#" className="hover:text-[#E31A7E]">Hobid</Link>
