@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import type { NextPage } from 'next';
 import { useState, useCallback } from 'react';
@@ -18,9 +18,36 @@ const Feedback: NextPage = () => {
     const [recommendationValue, setRecommendationValue] = useState<boolean | null>(null);
     const router = useRouter();
 
-    const openFeedbackSuccess = useCallback(() => {
-        setFeedbackSuccessOpen(true);
-    }, []);
+    const postFormData = useCallback(async () => {
+        // Ensure the latest form entries are used
+        const formData = {
+            likes: likesInput,
+            dislikes: dislikesInput,
+            recommendation: recommendationValue,
+        };
+    
+        try {
+            // Send the data to the backend
+            const response = await fetch('http://localhost:8080/addFeedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+    
+            if (response.ok) {
+                // Open the feedback success popup after the form is successfully submitted
+                setFeedbackSuccessOpen(true);
+            } else {
+                console.error('Failed to submit feedback');
+            }
+        } catch (error) {
+            console.error('Error submitting feedback:', error);
+        }
+    
+        
+    }, [likesInput, dislikesInput, recommendationValue]);
 
     const closeFeedbackSuccess = useCallback(() => {
         setFeedbackSuccessOpen(false);
@@ -89,32 +116,13 @@ const Feedback: NextPage = () => {
                             </label>
                         </div>
                         <div className="flex justify-end">
-                            <PinkButton onClick={openFeedbackSuccess} label='Saada vastus'/>
+                            <PinkButton onClick={postFormData} label='Saada vastus' className="py-5"/>
                         </div>
                     </div>
                     {isFeedbackSuccessOpen && (
-                    <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
-                        <FeedbackSuccess onClose={async () => {
-                            try {
-                                const response = await fetch('http://localhost:8080/addFeedback', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({
-                                        likes: likesInput,
-                                        dislikes: dislikesInput,
-                                        recommendation: recommendationValue
-                                    })
-                                });
-                                if (response.ok) {
-                                    closeFeedbackSuccess();
-                                }
-                            } catch (error) {
-                                console.error('Error submitting feedback:', error);
-                            }
-                        }} />
-                    </Popup>
+                        <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
+                            <FeedbackSuccess onClick={closeFeedbackSuccess} />
+                        </Popup>
                     )}
                 </div>
             </div>

@@ -89,14 +89,6 @@ export default function Home() {
               offerLabel={book.offerLabel}            />
           ))}
         </div>
-        <PinkButton onClick={togglePopup} label="Click Me!" />
-          
-        <Popup isVisible={isPopupVisible} onClose={closePopup}>
-          <h2 className="text-[#E31A7E]">Popup test</h2>
-          <p className="text-[#E31A7E]">Popupi sisu saab vastavalt vajadusele muuta</p>
-          <PinkButton onClick={closePopup} label="Close popup"/>
-        </Popup>
-
       </main>
       <Footer />
     </div>

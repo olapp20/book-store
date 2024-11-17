@@ -30,7 +30,7 @@ const Popup: React.FC<PopupProps> = ({ isVisible, onClose, children }) => {
 
   return (
     <div className="fixed inset-0 bg-gray-500 bg-opacity-50 flex items-center justify-center z-50">
-      <div ref={popupRef} className="bg-white rounded-lg w-full max-w-md mx-4 p-6 shadow-lg">
+      <div ref={popupRef} className="bg-white rounded-lg p-6 shadow-lg relative w-auto min-w-0">
         {children}
       </div>
     </div>
