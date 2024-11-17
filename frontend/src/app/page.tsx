@@ -4,6 +4,7 @@ import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
 import BookCard from '../components/books/bookcard';
+import PinkButton from "@/components/buttons/pink_button";
 import '../app/globals.css';
 
 import PotterImage from '../components/books/pictures/Potter.webp';
@@ -77,7 +78,6 @@ export default function Home() {
               offerLabel={book.offerLabel}            />
           ))}
         </div>
-        
       </main>
       <Footer />
     </div>
