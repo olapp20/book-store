@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import PinkButton from "../buttons/pink_button";
 const Footer = () => {
   return (
     <footer className="bg-[#3A2F6F] w-full flex flex-col shadow-md p-6">
@@ -22,11 +22,7 @@ const Footer = () => {
             <p className="mb-1">L 12:00-15:00</p>
             <p>P Suletud</p>
             </div>
-            <Link href="/tagasiside" className="mr-8">
-              <button className="bg-[#E31A7E] rounded-full text-white px-5 py-3 hover:bg-[#C40079] transition">
-                Tagasiside
-              </button>
-            </Link>
+            <PinkButton label="Tagasiside" navigateTo="/tagasiside" />
         </div>
       </div>
       <div className="mt-6 text-center text-white">

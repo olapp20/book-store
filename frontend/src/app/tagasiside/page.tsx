@@ -8,6 +8,7 @@ import PortalPopup from '../../components/feedback/portal_popup';
 import FeedbackSuccess from '../../components/feedback/feedback_success';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
+import PinkButton from '@/components/buttons/pink_button';
 
 const Feedback: NextPage = () => {
     const [isFeedbackSuccessOpen, setFeedbackSuccessOpen] = useState(false);
@@ -87,8 +88,8 @@ const Feedback: NextPage = () => {
                                 <span className={styles.radioLabel}>Ei</span>
                             </label>
                         </div>
-                        <div className={styles.submitResponseButton} onClick={openFeedbackSuccess}>
-                            <div className={styles.submitFeedback}>Saada vastus</div>
+                        <div className="flex justify-end">
+                            <PinkButton onClick={openFeedbackSuccess} label='Saada vastus'/>
                         </div>
                     </div>
                     {isFeedbackSuccessOpen && (

@@ -1,6 +1,5 @@
 import React, { FunctionComponent } from 'react';
-import { useRouter } from 'next/router';
-import styles from './pink_button.module.css';
+import Link from 'next/link';
 
 type ButtonProps = {
     className?: string;
@@ -10,31 +9,28 @@ type ButtonProps = {
     type?: "button" | "submit"; // Default to "button"
 };
 
-const PinkButton: FunctionComponent<ButtonProps> = ({ 
-    className = "", 
+const PinkButton: FunctionComponent<ButtonProps> = ({
     onClick, 
     label, 
     navigateTo, 
-    type = "button" 
+    type = "button",
+    className = ""
 }) => {
-    const router = useRouter();
-
-    const handleClick = () => {
-        if (navigateTo) {
-            router.push(navigateTo);
-        } else if (onClick) {
-            onClick();
-        }
-    };
-
-    return (
+    const buttonElement = (
         <button
             type={type}
-            className={`${styles.closeButton} ${className}`}
-            onClick={type === "button" ? handleClick : undefined} // Only handle click if it's not a form submit
+            className={"bg-[#E31A7E] rounded-full text-white px-5 py-3 hover:bg-[#C40079] transition w-fit " + className}
+            onClick={type === "button" && !navigateTo ? onClick : undefined}
         >
             {label}
         </button>
+    );
+    return navigateTo ? (
+        <Link href={navigateTo}>
+            {buttonElement}
+        </Link>
+    ) : (
+        buttonElement
     );
 };
 
