@@ -10,10 +10,14 @@ import '../app/globals.css';
 import PotterImage from '../components/books/pictures/Potter.webp';
 import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
+
+import Popup from "@/components/popup/popup";
+
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
   const [data, setData] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isPopupVisible, setPopupVisible] = useState(false);
 
   const handleLoginLogout = () => {
     setIsLoggedIn(!isLoggedIn);
@@ -33,6 +37,13 @@ export default function Home() {
     }
   };
 
+  const togglePopup = () => {
+    setPopupVisible((prev) => !prev);
+  };
+
+  const closePopup = () => {
+    setPopupVisible(false);
+  };
   // Sample data for two books
   const books = [
     {
@@ -78,7 +89,14 @@ export default function Home() {
               offerLabel={book.offerLabel}            />
           ))}
         </div>
-        <PinkButton onClick={() => alert('Pink Button Clicked!')} label="Click Me!" />
+        <PinkButton onClick={togglePopup} label="Click Me!" />
+          
+        <Popup isVisible={isPopupVisible} onClose={closePopup}>
+          <h2 className="text-[#E31A7E]">Popup test</h2>
+          <p className="text-[#E31A7E]">Popupi sisu saab vastavalt vajadusele muuta</p>
+          <PinkButton onClick={closePopup} label="Close popup"/>
+        </Popup>
+
       </main>
       <Footer />
     </div>

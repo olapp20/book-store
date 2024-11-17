@@ -4,11 +4,11 @@ import type { NextPage } from 'next';
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/compat/router';
 import styles from '../../components/feedback/index.module.css';
-import PortalPopup from '../../components/feedback/portal_popup';
 import FeedbackSuccess from '../../components/feedback/feedback_success';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
 import PinkButton from '@/components/buttons/pink_button';
+import Popup from '@/components/popup/popup';
 
 const Feedback: NextPage = () => {
     const [isFeedbackSuccessOpen, setFeedbackSuccessOpen] = useState(false);
@@ -93,7 +93,7 @@ const Feedback: NextPage = () => {
                         </div>
                     </div>
                     {isFeedbackSuccessOpen && (
-                    <PortalPopup onOutsideClick={closeFeedbackSuccess}>
+                    <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
                         <FeedbackSuccess onClose={async () => {
                             try {
                                 const response = await fetch('http://localhost:8080/addFeedback', {
@@ -114,7 +114,7 @@ const Feedback: NextPage = () => {
                                 console.error('Error submitting feedback:', error);
                             }
                         }} />
-                    </PortalPopup>
+                    </Popup>
                     )}
                 </div>
             </div>
