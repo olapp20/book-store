@@ -78,7 +78,6 @@ export default function Home() {
               offerLabel={book.offerLabel}            />
           ))}
         </div>
-        <PinkButton onClick={() => alert('Pink Button Clicked!')} label="Click Me!" />
       </main>
       <Footer />
     </div>
