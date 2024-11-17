@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { MdOutlineShoppingCart } from 'react-icons/md';
 import { CgProfile } from 'react-icons/cg';
 import Link from 'next/link';
-import AuthPopup from './login/login_register';
-import { useRouter } from 'next/router';
+import LoginRegister from './login/login_register';
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -67,7 +66,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       </div>
 
       {/* Render AuthPopup if open */}
-      {isAuthPopupOpen && <AuthPopup onClose={closeAuthPopup} />}
+      <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} />
     </header>
   );
 };
