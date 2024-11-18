@@ -1,14 +1,23 @@
 "use client"
 
 import type { NextPage } from 'next';
-import { useState, useCallback } from 'react';
-import { useRouter } from 'next/compat/router';
+import { useState, useCallback, ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
 import PinkButton from '@/components/buttons/pink_button';
 import Popup from '@/components/popup/popup';
 import TextField from '@/components/field/text_field';
-import BookSuccess from '../../components/book/book_success';
+import BookSuccess from '../../components/book/bood_add_suc';
+
+interface JSX {
+    IntrinsicElements: {
+        div: React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement>;
+        label: React.DetailedHTMLProps<React.LabelHTMLAttributes<HTMLLabelElement>, HTMLLabelElement>;
+        input: React.DetailedHTMLProps<React.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>;
+        img: React.DetailedHTMLProps<React.ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>;
+    }
+}
 
 const Book: NextPage = () => {
     const [isBookSuccessOpen, setBookSuccessOpen] = useState(false);
@@ -62,6 +71,16 @@ const Book: NextPage = () => {
         setIsLoggedIn(!isLoggedIn);
     };
 
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            setPicture(e.target.files[0]);
+        }
+    };
+
+    const handlePriceChange = (value: string) => {
+        setPrice(Number(value));
+    };
+
     return (
         <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
             <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
@@ -74,18 +93,14 @@ const Book: NextPage = () => {
                     <TextField fieldPrompt='Autor' setInput={setAuthor} />
                     <TextField fieldPrompt='Kategooria' setInput={setCategory} />
                     <TextField fieldPrompt='Kirjeldus' setInput={setDescription} />
-                    <TextField fieldPrompt='Hind' setInput={(value) => setPrice(Number(value))} />
+                    <TextField fieldPrompt='Hind' setInput={handlePriceChange} />
                     <div className="flex flex-col gap-2">
                         <label className="text-lg">Pilt</label>
                         <input
                             type="file"
                             accept="image/*"
                             className="w-full p-2 border rounded"
-                            onChange={(e) => {
-                                if (e.target.files && e.target.files[0]) {
-                                    setPicture(e.target.files[0]);
-                                }
-                            }}
+                            onChange={handleFileChange}
                         />
                         {picture && (
                             <div className="mt-4">
