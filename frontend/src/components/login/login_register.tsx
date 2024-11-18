@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import LoginForm from './login_component';
+import LoginFormComponent from './login_component';
 import Popup from '../popup/popup';
 
 interface LoginRegisterProps {
@@ -10,8 +10,14 @@ interface LoginRegisterProps {
   onLogin?: () => void;
 }
 
+interface AuthPopupProps {
+  onClose: () => void;
+  onLogin?: () => void;
+}
+
 const AuthPopup: React.FC<AuthPopupProps> = ({ onClose, onLogin }) => {
   const [isLoginActive, setIsLoginActive] = useState(true);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   const toggleTab = (tab: 'login' | 'register') => {
     setIsLoginActive(tab === 'login');
@@ -40,7 +46,7 @@ const AuthPopup: React.FC<AuthPopupProps> = ({ onClose, onLogin }) => {
         </div>
 
         {/* Forms */}
-        {isLoginActive ? <LoginForm onClose={onClose} onLogin={onLogin} /> : <RegisterForm />}
+        {isLoginActive ? <LoginFormComponent onClose={onClose} onLogin={onLogin} /> : <RegisterForm />}
       </div>
     </div>
   );
@@ -95,7 +101,7 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
         <input 
           type="text" 
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
           className="w-full border rounded px-3 py-2 mt-2" 
           placeholder="Kasutajanimi" 
           required 
@@ -105,7 +111,7 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
         <input 
           type="password" 
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
           className="w-full border rounded px-3 py-2 mt-2 mb-2" 
           placeholder="Parool" 
           required 
@@ -167,7 +173,7 @@ const RegisterForm: React.FC = () => {
         <input 
           type="text"
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
           className="w-full border rounded px-3 py-2 mt-2" 
           placeholder="Kasutajanimi" 
           required 
@@ -177,7 +183,7 @@ const RegisterForm: React.FC = () => {
         <input 
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
           className="w-full border rounded px-3 py-2 mt-2 mb-2" 
           placeholder="Parool" 
           required 
@@ -185,6 +191,21 @@ const RegisterForm: React.FC = () => {
       </div>
       <div className='flex justify-center'>
         <button type="submit" className="bg-[#E31A7E] text-white rounded-full px-4 py-3 mt-2 hover:bg-[#C40079] transition">
+          Registreeru
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const LoginRegister: React.FC<LoginRegisterProps> = ({ isVisible, onClose, onLogin }) => {
+  const [isLoginActive, setIsLoginActive] = useState(true);
+
+  const toggleTab = (tab: 'login' | 'register') => {
+    setIsLoginActive(tab === 'login');
+  };
+
+  return (
     <Popup isVisible={isVisible} onClose={onClose}>
       {/* Tabs for Login and Register */}
       <div className="flex justify-center gap-4">
@@ -204,9 +225,9 @@ const RegisterForm: React.FC = () => {
 
       {/* Forms */}
       {isLoginActive ? (
-        <LoginForm buttonLabel="Logi sisse" />
+        <LoginForm onClose={onClose} onLogin={onLogin} />
       ) : (
-        <LoginForm buttonLabel="Registreeru" />
+        <RegisterForm />
       )}
     </Popup>
   );

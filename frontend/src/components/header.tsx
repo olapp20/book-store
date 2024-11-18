@@ -71,7 +71,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       </div>
 
       {/* Render AuthPopup if open */}
-      {isAuthPopupOpen && <AuthPopup onClose={closeAuthPopup} onLogin={handleLoginSuccess} />}
+      <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} onLogin={handleLoginSuccess} />
     </header>
   );
 };
