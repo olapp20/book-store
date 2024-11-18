@@ -1,20 +1,17 @@
-name: CD
+stages:
+  - deploy
 
-on: [push]
-
-jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    name: CD production
-    #needs: [docker_build]
-    steps:
-      - name: Deploy using SSH
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_KEY }}
-          port: 22
-          script: |
-            cd /srv/protodude/;git restore . ;git pull;docker compose up -d --build
+deploy:
+  stage: deploy
+  only:
+    - main # Run only on the 'main' branch
+  script:
+    - echo "Starting deployment..."
+    - ssh -i $SSH_KEY -o StrictHostKeyChecking=no ubuntu@$SSH_HOST << 'EOF'
+        cd /home/ubuntu/prototuup-erialatutvustus/
+        git restore .
+        git pull
+        sudo docker compose up -d --build
+      EOF
+  variables:
+    GIT_STRATEGY: none # Avoid GitLab attempting to clone the repo
