@@ -2,17 +2,21 @@ package routers
 
 import (
 	"backend/controllers"
+	"backend/middleware"
 	"backend/utils"
 	"encoding/json"
 	"net/http"
+
+	"github.com/gorilla/sessions"
 )
 
-func SetupRoutes() {
-
+func SetupRoutes(store *sessions.CookieStore) {
 	// Define routes
 	http.HandleFunc("/register", controllers.RegisterUser)
-	http.HandleFunc("/login", controllers.LoginUser)
-	http.HandleFunc("/addBook", controllers.AddBook)
+	http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
+		controllers.LoginUser(w, r, store)
+	})
+	http.HandleFunc("/addBook", middleware.IsAuthenticated(store, http.HandlerFunc(controllers.AddBook)))
 	http.HandleFunc("/getBooks", controllers.GetBooks)
 	http.HandleFunc("/getBooksByTag", controllers.GetBooksByTag)
 	http.HandleFunc("/addFeedback", controllers.AddFeedback)
@@ -28,5 +32,4 @@ func SetupRoutes() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(response)
 	})
-
 }
