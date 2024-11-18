@@ -1,33 +1,58 @@
-"use client";
+"use client"
 
 import type { NextPage } from 'next';
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/compat/router';
-import styles from '../../components/book/index.module.css';
-import PortalPopup from '../../components/book/portal_popup';
-import BookSuccess from '../../components/book/book_success';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
+import PinkButton from '@/components/buttons/pink_button';
+import Popup from '@/components/popup/popup';
+import TextField from '@/components/field/text_field';
+import BookSuccess from '../../components/book/book_success';
 
 const Book: NextPage = () => {
     const [isBookSuccessOpen, setBookSuccessOpen] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [title, setTitle] = useState('');
+    const [author, setAuthor] = useState('');
+    const [category, setCategory] = useState('');
     const [description, setDescription] = useState('');
     const [price, setPrice] = useState<number>(0);
     const [picture, setPicture] = useState<File | null>(null);
-    const [userId, setUserId] = useState<number | undefined>(undefined);
     const router = useRouter();
 
-    const openBookSuccess = useCallback(() => {
-        setBookSuccessOpen(true);
-    }, []);
+    const postFormData = useCallback(async () => {
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('author', author);
+        formData.append('category', category);
+        formData.append('description', description);
+        formData.append('price', price.toString());
+        if (picture) {
+            formData.append('picture', picture);
+        }
+
+        try {
+            const response = await fetch('http://localhost:8080/addBook', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                setBookSuccessOpen(true);
+            } else {
+                console.error('Failed to add book');
+            }
+        } catch (error) {
+            console.error('Error adding book:', error);
+        }
+    }, [title, author, category, description, price, picture]);
 
     const closeBookSuccess = useCallback(() => {
         setBookSuccessOpen(false);
     }, []);
 
-    const onFeedbackButtonClick = useCallback(() => {
+    const onBookButtonClick = useCallback(() => {
         if (router) {
             router.push('/');
         }
@@ -40,44 +65,22 @@ const Book: NextPage = () => {
     return (
         <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
             <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
-            <div className={styles.bookContainer}>
-                <div className={styles.bookTitle}>Lisa raamat</div>
-                <div className={styles.frameContainer}>
-                    <div className={styles.titleContainer}>
-                        <div className={styles.titleText}>Pealkiri</div>
-                        <div className={styles.titleDivider} />
-                        <input
-                            type="text"
-                            className={styles.bookInput}
-                            placeholder="Sisesta raamatu pealkiri"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                        />
-                    </div>
-                    <div className={styles.dislikesContainer}>
-                        <div className={styles.descriptionText}>Kirjeldus</div>
-                        <div className={styles.descriptionDivider} />
-                        <textarea
-                            className={styles.bookInput}
-                            placeholder="Sisesta raamatu kirjeldus"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                        />
-                    </div>
-                    <div className={styles.priceContainer}>
-                        <div className={styles.priceText}>Hind</div>
-                        <input
-                            type="number"
-                            className={styles.bookInput}
-                            placeholder="Sisesta hind"
-                            value={price}
-                            onChange={(e) => setPrice(Number(e.target.value))}
-                        />
-                        <div className={styles.pictureText}>Pilt</div>
+            <div className="flex flex-col items-center justify-center w-full min-h-[80vh] gap-24 mx-auto">
+                <div className="text-[48px] text-pink-600 font-serif text-left mt-5 pr-[60%]">
+                    Lisa raamat
+                </div>
+                <div className="w-[885px] flex flex-col gap-5 mt-10">
+                    <TextField fieldPrompt='Raamatu nimi' setInput={setTitle} />
+                    <TextField fieldPrompt='Autor' setInput={setAuthor} />
+                    <TextField fieldPrompt='Kategooria' setInput={setCategory} />
+                    <TextField fieldPrompt='Kirjeldus' setInput={setDescription} />
+                    <TextField fieldPrompt='Hind' setInput={(value) => setPrice(Number(value))} />
+                    <div className="flex flex-col gap-2">
+                        <label className="text-lg">Pilt</label>
                         <input
                             type="file"
                             accept="image/*"
-                            className={styles.bookInput}
+                            className="w-full p-2 border rounded"
                             onChange={(e) => {
                                 if (e.target.files && e.target.files[0]) {
                                     setPicture(e.target.files[0]);
@@ -93,45 +96,14 @@ const Book: NextPage = () => {
                                 />
                             </div>
                         )}
-                        <div className={styles.submitResponseButton} onClick={openBookSuccess}>
-                            <div className={styles.submitFeedback}>Lisa raamat</div>
-                        </div>
+                    </div>
+                    <div className="flex justify-end">
+                        <PinkButton onClick={postFormData} label='Lisa raamat'/>
                     </div>
                     {isBookSuccessOpen && (
-                    <PortalPopup onOutsideClick={closeBookSuccess}>
-                        <BookSuccess onClose={async () => {
-                            try {
-                                const formData = new FormData();
-                                formData.append('title', title);
-                                formData.append('description', description);
-                                formData.append('price', price.toString());
-                                if (picture) {
-                                    formData.append('picture', picture);
-                                }
-                                if (userId) {
-                                    formData.append('user_id', userId.toString());
-                                }
-
-                                const response = await fetch('http://localhost:8080/addBook', {
-                                    method: 'POST',
-                                    body: formData
-                                });
-
-                                if (response.ok) {
-                                    closeBookSuccess();
-                                    // Reset form
-                                    setTitle('');
-                                    setDescription('');
-                                    setPrice(0);
-                                    setPicture(null);
-                                } else {
-                                    console.error('Failed to add book:', await response.text());
-                                }
-                            } catch (error) {
-                                console.error('Error adding book:', error);
-                            }
-                        }} />
-                    </PortalPopup>
+                        <Popup isVisible={isBookSuccessOpen} onClose={closeBookSuccess}>
+                            <BookSuccess onClick={closeBookSuccess} />
+                        </Popup>
                     )}
                 </div>
             </div>
