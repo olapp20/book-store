@@ -1,0 +1,86 @@
+"use client";
+import React, { useEffect, useState } from 'react';
+import Catalog from '../../components/catalog_template/catalog';
+import Header from '../../components/header';
+import Footer from '../../components/footer/footer';
+import FiftyImage from '../../components/books/pictures/Fifty.jpg';
+import PotterImage from '../../components/books/pictures/Potter.jpg';
+
+const CatalogPage = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [catalogName, setCatalogName] = useState<string | undefined>(undefined);
+  const [loading, setLoading] = useState(true);  // Track loading state
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const catalogName = urlParams.get('catalogName'); // Get the catalogName from URL
+    if (catalogName) {
+      setCatalogName(catalogName); // Set catalogName if it's available
+    }
+    setLoading(false); // Set loading to false once catalogName is fetched
+  }, []);
+
+  const handleLoginLogout = () => {
+    setIsLoggedIn(!isLoggedIn);
+  };
+  const books = [
+    {
+      title: "Harry Potter and the Deathly Hallows",
+      author: "J.K. Rowling",
+      price: "€3.99",
+      imageUrl: PotterImage,
+      description: "The final book in the Harry Potter series, filled with adventure and suspense.",
+    },
+    {
+      title: "Fifty Shades of Grey",
+      author: "E.L. James",
+      price: "€4.99",
+      imageUrl: FiftyImage,
+      description: "A passionate romance novel that captivated millions worldwide.",
+    },
+    {
+      title: "Harry Potter and the Deathly Hallows",
+      author: "J.K. Rowling",
+      price: "€3.99",
+      imageUrl: PotterImage,
+      description: "The final book in the Harry Potter series, filled with adventure and suspense.",
+    },
+    {
+      title: "Fifty Shades of Grey",
+      author: "E.L. James",
+      price: "€4.99",
+      imageUrl: FiftyImage,
+      description: "A passionate romance novel that captivated millions worldwide.",
+    },
+    {
+      title: "Harry Potter and the Deathly Hallows",
+      author: "J.K. Rowling",
+      price: "€3.99",
+      imageUrl: PotterImage,
+      description: "The final book in the Harry Potter series, filled with adventure and suspense.",
+    },
+    {
+      title: "Fifty Shades of Grey",
+      author: "E.L. James",
+      price: "€4.99",
+      imageUrl: FiftyImage,
+      description: "A passionate romance novel that captivated millions worldwide.",
+    },
+  ];
+  
+  return (
+    <div>
+      {loading ? (
+        <div>Loading...</div> // Show loading message until catalogName is set
+      ) : (
+        <div>
+          <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
+          <Catalog bookList={books} catalogName={catalogName} />
+          <Footer />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CatalogPage;
