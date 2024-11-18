@@ -18,9 +18,9 @@ type BookProps = {
 const CatalogBookCard: React.FC<BookProps> = ({ book }) => {
   return (
     <Link href={"/tootevaade"} passHref>
-      <div className="flex flex-col items-center gap-4 cursor-pointer">
+      <div className="flex flex-col items-center gap-4 cursor-pointer z-fold-card">
         {/* Book Image */}
-        <div className="relative w-[150px] h-[250px] sm:w-[175px] sm:h-[250px] lg:w-[300px] lg:h-[450px]">
+        <div className="relative w-[120px] sm:w-[150px] md:w-[175px] lg:w-[200px] xl:w-[250px] h-[200px] sm:h-[250px] md:h-[300px] lg:h-[350px] xl:h-[400px]">
           <img
             src={book.imageUrl.src}
             alt={book.title}
@@ -36,13 +36,13 @@ const CatalogBookCard: React.FC<BookProps> = ({ book }) => {
 
         {/* Book Info */}
         <div className="text-center">
-          <h2 className="text-sm sm:text-base lg:text-lg text-[#000000]">
+          <h2 className="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl text-[#000000]">
             {book.title}
           </h2>
-          <p className="text-xs sm:text-sm lg:text-base text-gray-600">
+          <p className="text-xs sm:text-sm md:text-base text-gray-600">
             {book.author}
           </p>
-          <p className="text-sm sm:text-base lg:text-lg text-gray-800 font-medium mt-1">
+          <p className="text-sm sm:text-base md:text-lg text-gray-800 font-medium mt-1">
             {book.price}
           </p>
         </div>

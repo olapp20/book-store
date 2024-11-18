@@ -73,7 +73,7 @@ const CatalogPage = () => {
       {loading ? (
         <div>Loading...</div> // Show loading message until catalogName is set
       ) : (
-        <div>
+        <div className="font-[family-name:var(--font-geist-sans)]">
           <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
           <Catalog bookList={books} catalogName={catalogName} />
           <Footer />
