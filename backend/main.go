@@ -8,16 +8,36 @@ import (
 	"net/http"
 	"os"
 
-	_ "github.com/lib/pq"
+	"github.com/gorilla/sessions"
 )
 
+var store *sessions.CookieStore
+
+func init() {
+	// Initialize session store with secret key
+	sessionSecret := os.Getenv("SESSION_SECRET")
+	if sessionSecret == "" {
+		sessionSecret = "your-secret-key" // Default secret key for development
+	}
+	store = sessions.NewCookieStore([]byte(sessionSecret))
+
+	// Configure session store
+	store.Options = &sessions.Options{
+		Path:     "/",
+		MaxAge:   86400 * 7, // 7 days
+		HttpOnly: true,
+		Secure:   false, // Set to true in production with HTTPS
+		SameSite: http.SameSiteLaxMode,
+	}
+}
+
 func main() {
-	// Connect to postgress database
+	// Connect to PostgreSQL database
 	database.ConnectToDatabase()
 	// Create tables (if needed)
 	database.CreateTables()
 	// Setup routes
-	routers.SetupRoutes()
+	routers.SetupRoutes(store)
 
 	port := os.Getenv("PORT")
 	if port == "" {

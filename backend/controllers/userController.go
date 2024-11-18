@@ -7,7 +7,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"unicode"
 
+	"github.com/gorilla/sessions"
+	_ "github.com/lib/pq" // Import the PostgreSQL driver
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -25,14 +28,45 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 	var user models.User
 
 	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "Vigased andmed", http.StatusBadRequest)
+		return
+	}
+
+	// Validate password
+	if len(user.Password) < 8 {
+		http.Error(w, "Parool peab olema vähemalt 8 tähemärki pikk", http.StatusBadRequest)
+		return
+	}
+
+	var (
+		hasUpper   bool
+		hasLower   bool
+		hasNumber  bool
+		hasSpecial bool
+	)
+
+	for _, char := range user.Password {
+		switch {
+		case unicode.IsUpper(char):
+			hasUpper = true
+		case unicode.IsLower(char):
+			hasLower = true
+		case unicode.IsNumber(char):
+			hasNumber = true
+		case unicode.IsPunct(char) || unicode.IsSymbol(char):
+			hasSpecial = true
+		}
+	}
+
+	if !hasUpper || !hasLower || !hasNumber || !hasSpecial {
+		http.Error(w, "Parool peab sisaldama vähemalt ühte suurtähte, väiketähte, numbrit ja erimärki", http.StatusBadRequest)
 		return
 	}
 
 	// Hash password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
-		http.Error(w, "Error hashing password", http.StatusInternalServerError)
+		http.Error(w, "Viga parooli krüpteerimisel", http.StatusInternalServerError)
 		return
 	}
 
@@ -44,17 +78,17 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		if strings.Contains(err.Error(), "unique constraint") {
-			http.Error(w, "Username already exists", http.StatusConflict)
+			http.Error(w, "Kasutajanimi on juba kasutusel", http.StatusConflict)
 			return
 		}
-		http.Error(w, "Error creating user", http.StatusInternalServerError)
+		http.Error(w, "Viga kasutaja loomisel", http.StatusInternalServerError)
 		return
 	}
 
 	w.WriteHeader(http.StatusCreated)
 }
 
-func LoginUser(w http.ResponseWriter, r *http.Request) {
+func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
 	// Set CORS headers
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type")
 
@@ -68,7 +102,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 	var creds models.User
 
 	if err := json.NewDecoder(r.Body).Decode(&creds); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "Vigased andmed", http.StatusBadRequest)
 		return
 	}
 
@@ -84,7 +118,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 	`, creds.Username).Scan(&user.ID, &user.PasswordHash)
 
 	if err == database.GetSqlErrNoRows() {
-		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		http.Error(w, "Vale kasutajanimi või parool", http.StatusUnauthorized)
 		return
 	} else if err != nil {
 		http.Error(w, "Database error", http.StatusInternalServerError)
@@ -95,6 +129,11 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	}
+
+	// Create a session
+	session, _ := store.Get(r, "session-name")
+	session.Values["user_id"] = user.ID
+	session.Save(r, w)
 
 	// Return user ID on successful login
 	w.Header().Set("Content-Type", "application/json")

@@ -5,9 +5,10 @@ import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
 import FiftyImage from '../../components/books/pictures/Fifty.jpg';
 import PotterImage from '../../components/books/pictures/Potter.jpg';
+import { useLoginService } from '../../components/login/login_service';
 
 const CatalogPage = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isLoggedIn, handleLoginLogout } = useLoginService();
   const [catalogName, setCatalogName] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);  // Track loading state
 
@@ -20,9 +21,6 @@ const CatalogPage = () => {
     setLoading(false); // Set loading to false once catalogName is fetched
   }, []);
 
-  const handleLoginLogout = () => {
-    setIsLoggedIn(!isLoggedIn);
-  };
   const books = [
     {
       title: "Harry Potter and the Deathly Hallows",
