@@ -84,7 +84,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
               <Link href="#" className="hover:text-[#E31A7E]">
                 Minu Raamatud
               </Link>
-              <Link href="#" className="hover:text-[#E31A7E]">
+              <Link href="/book" className="hover:text-[#E31A7E]">
                 Lisa Raamat
               </Link>
             </>
@@ -98,7 +98,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </div>
       )}
 
-      <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} />
+      <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} onLogin={onLoginLogout} />
     </header>
   );
 };
