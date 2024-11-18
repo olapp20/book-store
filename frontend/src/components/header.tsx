@@ -56,6 +56,9 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
           <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E]">
             Hobid
           </a>
+          <a href="/addBook" className="hover:text-[#E31A7E]">
+            RaamatuLisamine
+          </a>
           {isLoggedIn && (
             <>
               <Link href="#" className="hover:text-[#E31A7E]">Minu Raamatud</Link>

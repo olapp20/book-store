@@ -8,7 +8,7 @@ import Footer from '../../components/footer/footer';
 import PinkButton from '@/components/buttons/pink_button';
 import Popup from '@/components/popup/popup';
 import TextField from '@/components/field/text_field';
-import BookSuccess from '../../components/book/bood_add_suc';
+import BookSuccess from '@/components/addBook/book_add_suc';
 
 interface JSX {
     IntrinsicElements: {

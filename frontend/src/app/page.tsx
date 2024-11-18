@@ -4,14 +4,10 @@ import { useState } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
 import BookCard from '../components/books/bookcard';
-import PinkButton from "@/components/buttons/pink_button";
 import '../app/globals.css';
 
 import PotterImage from '../components/books/pictures/Potter.webp';
 import FiftyImage from '../components/books/pictures/Fifty.jpg';
-
-
-import Popup from "@/components/popup/popup";
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
