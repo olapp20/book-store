@@ -4,15 +4,20 @@ import { useState, useEffect } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
 import BookCard from '../components/books/bookcard';
+import PinkButton from "@/components/buttons/pink_button";
 import '../app/globals.css';
 
 import PotterImage from '../components/books/pictures/Potter.webp';
 import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
+
+import Popup from "@/components/popup/popup";
+
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [data, setData] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isPopupVisible, setPopupVisible] = useState(false);
 
   useEffect(() => {
     // Check if user data exists in sessionStorage
@@ -45,6 +50,13 @@ export default function Home() {
     }
   };
 
+  const togglePopup = () => {
+    setPopupVisible((prev) => !prev);
+  };
+
+  const closePopup = () => {
+    setPopupVisible(false);
+  };
   // Sample data for two books
   const books = [
     {
@@ -90,7 +102,6 @@ export default function Home() {
               offerLabel={book.offerLabel}            />
           ))}
         </div>
-        
       </main>
       <Footer />
     </div>

@@ -1,9 +1,8 @@
-// components/Header.tsx
 import { useState } from 'react';
 import { MdOutlineShoppingCart } from 'react-icons/md';
 import { CgProfile } from 'react-icons/cg';
 import Link from 'next/link';
-import AuthPopup from './login/login_register';
+import LoginRegister from './login/login_register';
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -15,14 +14,14 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
 
   const handleProfileClick = () => {
     if (!isLoggedIn) {
-      setAuthPopupOpen(true); // Show popup if not logged in
+      setAuthPopupOpen(true); // Open the popup when user is not logged in
     } else {
-      onLoginLogout(); // Log out if already logged in
+      onLoginLogout(); // Log out if user is already logged in
     }
   };
 
   const closeAuthPopup = () => {
-    setAuthPopupOpen(false);
+    setAuthPopupOpen(false); // Close the popup
   };
 
   const handleLoginSuccess = () => {
@@ -37,7 +36,10 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
           Raamatupood
         </Link>
         <div className="flex items-center ml-auto gap-4">
-          <div className="cursor-pointer text-white hover:text-[#E31A7E]" onClick={handleProfileClick}>
+          <div
+            className="cursor-pointer text-white hover:text-[#E31A7E]"
+            onClick={handleProfileClick}
+          >
             <CgProfile size={32} />
           </div>
           <Link href="#" className="flex items-center gap-2 hover:text-[#E31A7E]">
@@ -47,10 +49,18 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       </div>
       <div className="w-full bg-[#4AAEC5] py-3">
         <nav className="flex justify-center gap-10">
-          <Link href="#" className="hover:text-[#E31A7E]">Kultuur ja ühiskond</Link>
-          <Link href="#" className="hover:text-[#E31A7E]">Õppekirjandus</Link>
-          <Link href="#" className="hover:text-[#E31A7E]">Teaduskirjandus</Link>
-          <Link href="#" className="hover:text-[#E31A7E]">Hobid</Link>
+          <a href="/kataloog?catalogName=Kultuur%20ja%20ühiskond" className="hover:text-[#E31A7E]">
+            Kultuur ja ühiskond
+          </a>
+          <a href="/kataloog?catalogName=Õppekirjandus" className="hover:text-[#E31A7E]">
+            Õppekirjandus
+          </a>
+          <a href="/kataloog?catalogName=Teaduskirjandus" className="hover:text-[#E31A7E]">
+            Teaduskirjandus
+          </a>
+          <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E]">
+            Hobid
+          </a>
           {isLoggedIn && (
             <>
               <Link href="#" className="hover:text-[#E31A7E]">Minu Raamatud</Link>

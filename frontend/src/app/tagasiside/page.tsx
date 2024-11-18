@@ -1,13 +1,15 @@
-"use client";
+"use client"
 
 import type { NextPage } from 'next';
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/compat/router';
-import styles from '../../components/feedback/index.module.css';
-import PortalPopup from '../../components/feedback/portal_popup';
 import FeedbackSuccess from '../../components/feedback/feedback_success';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
+import PinkButton from '@/components/buttons/pink_button';
+import Popup from '@/components/popup/popup';
+import TextField from '@/components/field/text_field';
+import RecommendationRadio from '@/components/field/recommendation_radio';
 
 const Feedback: NextPage = () => {
     const [isFeedbackSuccessOpen, setFeedbackSuccessOpen] = useState(false);
@@ -37,6 +39,36 @@ const Feedback: NextPage = () => {
     const openFeedbackSuccess = useCallback(() => {
         setFeedbackSuccessOpen(true);
     }, []);
+    const postFormData = useCallback(async () => {
+        // Ensure the latest form entries are used
+        const formData = {
+            likes: likesInput,
+            dislikes: dislikesInput,
+            recommendation: recommendationValue,
+        };
+    
+        try {
+            // Send the data to the backend
+            const response = await fetch('http://localhost:8080/addFeedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+    
+            if (response.ok) {
+                // Open the feedback success popup after the form is successfully submitted
+                setFeedbackSuccessOpen(true);
+            } else {
+                console.error('Failed to submit feedback');
+            }
+        } catch (error) {
+            console.error('Error submitting feedback:', error);
+        }
+    
+        
+    }, [likesInput, dislikesInput, recommendationValue]);
 
     const closeFeedbackSuccess = useCallback(() => {
         setFeedbackSuccessOpen(false);
@@ -51,82 +83,24 @@ const Feedback: NextPage = () => {
     return (
         <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
             <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
-            <div className={styles.feedbackContainer}>
-                <div className={styles.feedbackTitle}>Tagasiside</div>
-                <div className={styles.frameContainer}>
-                    <div className={styles.likesContainer}>
-                        <div className={styles.likesText}>Mis meeldib?</div>
-                        <div className={styles.likesDivider} />
-                        <textarea 
-                            className={styles.feedbackInput} 
-                            placeholder="Kirjuta oma vastus siia"
-                            value={likesInput}
-                            onChange={(e) => setLikesInput(e.target.value)}
-                        />
-                    </div>
-                    <div className={styles.dislikesContainer}>
-                        <div className={styles.dislikesText}>Mis ei meeldi?</div>
-                        <div className={styles.dislikesDivider} />
-                        <textarea 
-                            className={styles.feedbackInput} 
-                            placeholder="Kirjuta oma vastus siia"
-                            value={dislikesInput}
-                            onChange={(e) => setDislikesInput(e.target.value)}
-                        />
-                    </div>
-                    <div className={styles.recommendationContainer}>
-                        <div className={styles.recommendationText}>Soovitaksite sõbrale?</div>
-                        <div className={styles.checkboxes}>
-                            <label className={styles.option}>
-                                <input 
-                                    type="radio" 
-                                    name="recommendation" 
-                                    className={styles.radioInput}
-                                    value="true"
-                                    checked={recommendationValue === true}
-                                    onChange={(e) => setRecommendationValue(true)}
-                                />
-                                <span className={styles.radioLabel}>Jah</span>
-                            </label>
-                            <label className={styles.option}>
-                                <input 
-                                    type="radio" 
-                                    name="recommendation" 
-                                    className={styles.radioInput}
-                                    value="false"
-                                    checked={recommendationValue === false}
-                                    onChange={(e) => setRecommendationValue(false)}
-                                />
-                                <span className={styles.radioLabel}>Ei</span>
-                            </label>
-                        </div>
-                        <div className={styles.submitResponseButton} onClick={openFeedbackSuccess}>
-                            <div className={styles.submitFeedback}>Saada vastus</div>
-                        </div>
+            <div className="flex flex-col items-center justify-center w-full min-h-[80vh] gap-24 mx-auto">
+                <div className="text-[48px] text-pink-600 font-serif text-left mt-5 pr-[60%]">
+                    Tagasiside
+                </div>
+                <div className="w-[885px] flex flex-col gap-5 mt-10">
+                    <TextField fieldPrompt='Mis meeldib?' setInput={setLikesInput} />
+                    <TextField fieldPrompt='Mis ei meeldi?' setInput={setDislikesInput} />
+                    <RecommendationRadio
+                        recommendationValue={recommendationValue}
+                        setRecommendationValue={setRecommendationValue}
+                    />
+                    <div className="flex justify-end">
+                        <PinkButton onClick={postFormData} label='Saada vastus'/>
                     </div>
                     {isFeedbackSuccessOpen && (
-                    <PortalPopup onOutsideClick={closeFeedbackSuccess}>
-                        <FeedbackSuccess onClose={async () => {
-                            try {
-                                const response = await fetch('http://localhost:8080/addFeedback', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({
-                                        likes: likesInput,
-                                        dislikes: dislikesInput,
-                                        recommendation: recommendationValue
-                                    })
-                                });
-                                if (response.ok) {
-                                    closeFeedbackSuccess();
-                                }
-                            } catch (error) {
-                                console.error('Error submitting feedback:', error);
-                            }
-                        }} />
-                    </PortalPopup>
+                        <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
+                            <FeedbackSuccess onClick={closeFeedbackSuccess} />
+                        </Popup>
                     )}
                 </div>
             </div>
