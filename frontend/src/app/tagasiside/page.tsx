@@ -1,7 +1,7 @@
 "use client";
 
 import type { NextPage } from 'next';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/compat/router';
 import styles from '../../components/feedback/index.module.css';
 import PortalPopup from '../../components/feedback/portal_popup';
@@ -17,6 +17,23 @@ const Feedback: NextPage = () => {
     const [recommendationValue, setRecommendationValue] = useState<boolean | null>(null);
     const router = useRouter();
 
+    useEffect(() => {
+        // Check if user data exists in sessionStorage
+        const userData = sessionStorage.getItem('user');
+        if (userData) {
+          const user = JSON.parse(userData);
+          setIsLoggedIn(user.isLoggedIn);
+        }
+    }, []);
+
+    const handleLoginLogout = () => {
+        if (isLoggedIn) {
+          // Clear session storage on logout
+          sessionStorage.removeItem('user');
+        }
+        setIsLoggedIn(!isLoggedIn);
+    };
+
     const openFeedbackSuccess = useCallback(() => {
         setFeedbackSuccessOpen(true);
     }, []);
@@ -30,10 +47,6 @@ const Feedback: NextPage = () => {
             router.push('/');
         }
     }, [router]);
-
-    const handleLoginLogout = () => {
-        setIsLoggedIn(!isLoggedIn);
-    };
 
     return (
         <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">

@@ -11,7 +11,25 @@ import (
 	"github.com/gorilla/sessions"
 )
 
-var store = sessions.NewCookieStore([]byte(os.Getenv("SESSION_SECRET")))
+var store *sessions.CookieStore
+
+func init() {
+	// Initialize session store with secret key
+	sessionSecret := os.Getenv("SESSION_SECRET")
+	if sessionSecret == "" {
+		sessionSecret = "your-secret-key" // Default secret key for development
+	}
+	store = sessions.NewCookieStore([]byte(sessionSecret))
+
+	// Configure session store
+	store.Options = &sessions.Options{
+		Path:     "/",
+		MaxAge:   86400 * 7, // 7 days
+		HttpOnly: true,
+		Secure:   false, // Set to true in production with HTTPS
+		SameSite: http.SameSiteLaxMode,
+	}
+}
 
 func main() {
 	// Connect to PostgreSQL database

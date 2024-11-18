@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from '../components/header';
 import Footer from '../components/footer/footer';
 import BookCard from '../components/books/bookcard';
@@ -10,11 +10,24 @@ import PotterImage from '../components/books/pictures/Potter.webp';
 import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
 export default function Home() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [data, setData] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    // Check if user data exists in sessionStorage
+    const userData = sessionStorage.getItem('user');
+    if (userData) {
+      const user = JSON.parse(userData);
+      setIsLoggedIn(user.isLoggedIn);
+    }
+  }, []);
+
   const handleLoginLogout = () => {
+    if (isLoggedIn) {
+      // Clear session storage on logout
+      sessionStorage.removeItem('user');
+    }
     setIsLoggedIn(!isLoggedIn);
   };
 
