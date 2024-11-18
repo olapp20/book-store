@@ -15,43 +15,6 @@ interface AuthPopupProps {
   onLogin?: () => void;
 }
 
-const AuthPopup: React.FC<AuthPopupProps> = ({ onClose, onLogin }) => {
-  const [isLoginActive, setIsLoginActive] = useState(true);
-  const popupRef = useRef<HTMLDivElement>(null);
-
-  const toggleTab = (tab: 'login' | 'register') => {
-    setIsLoginActive(tab === 'login');
-  };
-
-  return (
-    <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-      <div ref={popupRef} className="relative bg-white rounded-lg w-full max-w-md mx-4 p-6">
-        <button onClick={onClose} className="absolute top-2 right-4 text-[#E31A7E] text-4xl">
-          &times;
-        </button>
-        {/* Tabs for Login and Register */}
-        <div className="flex justify-center gap-4">
-          <button
-            onClick={() => toggleTab('login')}
-            className={`text-lg pb-1 text-black ${isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
-          >
-            Logi sisse
-          </button>
-          <button
-            onClick={() => toggleTab('register')}
-            className={`text-lg pb-1 text-black ${!isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
-          >
-            Registreeru
-          </button>
-        </div>
-
-        {/* Forms */}
-        {isLoginActive ? <LoginFormComponent onClose={onClose} onLogin={onLogin} /> : <RegisterForm />}
-      </div>
-    </div>
-  );
-};
-
 // Login Form Component
 const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ onClose, onLogin }) => {
   const [username, setUsername] = useState('');
