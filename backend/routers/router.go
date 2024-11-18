@@ -12,7 +12,9 @@ import (
 
 func SetupRoutes(store *sessions.CookieStore) {
 	// Define routes
-	http.HandleFunc("/register", controllers.RegisterUser)
+	http.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
+		controllers.RegisterUser(w, r, store)
+	})
 	http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 		controllers.LoginUser(w, r, store)
 	})

@@ -90,7 +90,7 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
 };
 
 // Register Form Component
-const RegisterForm: React.FC = () => {
+const RegisterForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ onClose, onLogin }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -115,6 +115,8 @@ const RegisterForm: React.FC = () => {
           isLoggedIn: true
         }));
         console.log('Registreerimine õnnestus');
+        if (onLogin) onLogin();
+        onClose();
       } else {
         const data = await response.text();
         setError(data || 'Registreerimine ebaõnnestus. Palun proovige uuesti.');
@@ -190,7 +192,7 @@ const LoginRegister: React.FC<LoginRegisterProps> = ({ isVisible, onClose, onLog
       {isLoginActive ? (
         <LoginForm onClose={onClose} onLogin={onLogin} />
       ) : (
-        <RegisterForm />
+        <RegisterForm onClose={onClose} onLogin={onLogin} />
       )}
     </Popup>
   );
