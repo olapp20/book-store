@@ -5,6 +5,7 @@ import (
 	"backend/models"
 	"backend/utils"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -117,12 +118,17 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
+		pictureBase64 := ""
+		if len(picture) > 0 {
+			pictureBase64 = base64.StdEncoding.EncodeToString(picture)
+		}
+
 		book := map[string]interface{}{
 			"id":          id,
 			"title":       title,
 			"description": description,
 			"price":       price,
-			"picture":     picture,
+			"picture":     pictureBase64,
 			"created_at":  createdAt.Format(time.RFC3339),
 			"username":    username.String,
 		}
@@ -173,12 +179,17 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
+		pictureBase64 := ""
+		if len(picture) > 0 {
+			pictureBase64 = base64.StdEncoding.EncodeToString(picture)
+		}
+
 		book := map[string]interface{}{
 			"id":          id,
 			"title":       title,
 			"description": description,
 			"price":       price,
-			"picture":     picture,
+			"picture":     pictureBase64,
 			"created_at":  createdAt.Format(time.RFC3339),
 			"username":    username.String,
 		}
