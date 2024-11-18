@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"time"
+
+	_ "github.com/lib/pq" // Import the PostgreSQL driver
 )
 
 func AddFeedback(w http.ResponseWriter, r *http.Request) {
