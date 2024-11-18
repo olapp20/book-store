@@ -1,92 +1,45 @@
-import React, { useState, useEffect, useRef } from 'react';
-import PinkButton from '../buttons/pink_button';
+import React, { useState } from 'react';
+import LoginForm from './login_component';
+import Popup from '../popup/popup';
 
-interface AuthPopupProps {
+interface LoginRegisterProps {
+  isVisible: boolean;
   onClose: () => void;
 }
 
-const AuthPopup: React.FC<AuthPopupProps> = ({ onClose }) => {
+const LoginRegister: React.FC<LoginRegisterProps> = ({ isVisible, onClose }) => {
   const [isLoginActive, setIsLoginActive] = useState(true);
-  const popupRef = useRef<HTMLDivElement>(null);
 
   const toggleTab = (tab: 'login' | 'register') => {
     setIsLoginActive(tab === 'login');
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-
-      <div ref={popupRef} className="relative bg-white rounded-lg w-full max-w-md mx-4 p-6">
-        <button onClick={onClose} className="absolute top-2 right-4 text-[#E31A7E] text-4xl">
-          &times;
+    <Popup isVisible={isVisible} onClose={onClose}>
+      {/* Tabs for Login and Register */}
+      <div className="flex justify-center gap-4">
+        <button
+          onClick={() => toggleTab('login')}
+          className={`text-lg pb-1 text-black ${isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
+        >
+          Logi sisse
         </button>
-        {/* Tabs for Login and Register */}
-        <div className="flex justify-center gap-4">
-          <button
-            onClick={() => toggleTab('login')}
-            className={`text-lg pb-1 text-black ${isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
-          >
-            Logi sisse
-          </button>
-          <button
-            onClick={() => toggleTab('register')}
-            className={`text-lg pb-1 text-black ${!isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
-          >
-            Registreeru
-          </button>
-        </div>
-
-        {/* Forms */}
-        {isLoginActive ? <LoginForm /> : <RegisterForm />}
+        <button
+          onClick={() => toggleTab('register')}
+          className={`text-lg pb-1 text-black ${!isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
+        >
+          Registreeru
+        </button>
       </div>
-    </div>
+
+      {/* Forms */}
+      {isLoginActive ? (
+        <LoginForm buttonLabel="Logi sisse" />
+      ) : (
+        <LoginForm buttonLabel="Registreeru" />
+      )}
+    </Popup>
   );
 };
 
-// Login Form Component
-const LoginForm: React.FC = () => {
-  return (
-    <form className="mt-4 space-y-4 text-black">
-      <div>
-        <input type="Email" className="w-full border rounded px-3 py-2 mt-2" placeholder="Email" required />
-      </div>
-      <div>
-        <input type="password" className="w-full border rounded px-3 py-2 mt-2 mb-2" placeholder="Parool" required />
-      </div>
-      <div className='flex justify-center'>
-        <PinkButton label="Logi sisse" />
-      </div>
-    </form>
-  );
-};
-
-// Register Form Component
-const RegisterForm: React.FC = () => {
-  return (
-    <form className="mt-4 space-y-4 text-black">
-      <div>
-        <input type="email" className="w-full border rounded px-3 py-2 mt-2" placeholder="Email" required />
-      </div>
-      <div>
-        <input type="password" className="w-full border rounded px-3 py-2 mt-2 mb-2" placeholder="Parool" required />
-      </div>
-      <div className='flex justify-center'>
-        <PinkButton label="Registreeru" />
-      </div>
-    </form>
-  );
-};
-
-export default AuthPopup;
+export default LoginRegister;

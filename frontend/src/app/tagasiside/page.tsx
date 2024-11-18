@@ -1,13 +1,13 @@
-"use client";
+"use client"
 
 import type { NextPage } from 'next';
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/compat/router';
-import PortalPopup from '../../components/feedback/portal_popup';
 import FeedbackSuccess from '../../components/feedback/feedback_success';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
 import PinkButton from '@/components/buttons/pink_button';
+import Popup from '@/components/popup/popup';
 import TextField from '@/components/field/text_field';
 import RecommendationRadio from '@/components/field/recommendation_radio';
 
@@ -19,9 +19,36 @@ const Feedback: NextPage = () => {
     const [recommendationValue, setRecommendationValue] = useState<boolean | null>(null);
     const router = useRouter();
 
-    const openFeedbackSuccess = useCallback(() => {
-        setFeedbackSuccessOpen(true);
-    }, []);
+    const postFormData = useCallback(async () => {
+        // Ensure the latest form entries are used
+        const formData = {
+            likes: likesInput,
+            dislikes: dislikesInput,
+            recommendation: recommendationValue,
+        };
+    
+        try {
+            // Send the data to the backend
+            const response = await fetch('http://localhost:8080/addFeedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+    
+            if (response.ok) {
+                // Open the feedback success popup after the form is successfully submitted
+                setFeedbackSuccessOpen(true);
+            } else {
+                console.error('Failed to submit feedback');
+            }
+        } catch (error) {
+            console.error('Error submitting feedback:', error);
+        }
+    
+        
+    }, [likesInput, dislikesInput, recommendationValue]);
 
     const closeFeedbackSuccess = useCallback(() => {
         setFeedbackSuccessOpen(false);
@@ -52,31 +79,12 @@ const Feedback: NextPage = () => {
                         setRecommendationValue={setRecommendationValue}
                     />
                     <div className="flex justify-end">
-                        <PinkButton onClick={openFeedbackSuccess} label='Saada vastus'/>
+                        <PinkButton onClick={postFormData} label='Saada vastus'/>
                     </div>
                     {isFeedbackSuccessOpen && (
-                    <PortalPopup onOutsideClick={closeFeedbackSuccess}>
-                        <FeedbackSuccess onClose={async () => {
-                            try {
-                                const response = await fetch('http://localhost:8080/addFeedback', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({
-                                        likes: likesInput,
-                                        dislikes: dislikesInput,
-                                        recommendation: recommendationValue
-                                    })
-                                });
-                                if (response.ok) {
-                                    closeFeedbackSuccess();
-                                }
-                            } catch (error) {
-                                console.error('Error submitting feedback:', error);
-                            }
-                        }} />
-                    </PortalPopup>
+                        <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
+                            <FeedbackSuccess onClick={closeFeedbackSuccess} />
+                        </Popup>
                     )}
                 </div>
             </div>

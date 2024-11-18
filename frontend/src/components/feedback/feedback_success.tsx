@@ -1,21 +1,19 @@
 import type { NextPage } from 'next';
-import styles from './feedback_success.module.css';
+import PinkButton from '../buttons/pink_button';
 
 export type FeedbackSuccessType = {
     className?: string;
-    onClose?: () => void;
+    onClick?: () => void;
 };
 
-const FeedbackSuccess: NextPage<FeedbackSuccessType> = ({ className = "", onClose }) => {
+const FeedbackSuccess: NextPage<FeedbackSuccessType> = ({ className = "", onClick }) => {
     return (
-        <div className={styles.overlay}>
-            <div className={[styles.feedbackModal, className].join(' ')}>
-                <div className={styles.feedbackTextWrapper}>
-                    <p className={styles.feedbackText}>Aitäh tagasiside eest!</p>
-                </div>
-                <button className={styles.closeButton} onClick={onClose}>
-                    Sulge
-                </button>
+        <div className="p-8 ">
+            <div className="flex justify-center p-8">
+                <p className="text-2xl text-black leading-6">Aitäh tagasiside eest!</p>
+            </div>
+            <div className="flex justify-center">
+                <PinkButton label="Sulge" onClick={onClick} className="px-6 py-3 text-lg"/>
             </div>
         </div>
     );
