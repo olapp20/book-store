@@ -95,7 +95,7 @@ const Feedback: NextPage = () => {
                         setRecommendationValue={setRecommendationValue}
                     />
                     <div className="flex justify-end">
-                        <PinkButton onClick={postFormData} label='Saada vastus'/>
+                        <PinkButton onClick={postFormData} label='Saada vastus' className='py-4'/>
                     </div>
                     {isFeedbackSuccessOpen && (
                         <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
