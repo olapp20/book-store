@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { CgProfile } from "react-icons/cg";
 import Link from "next/link";
@@ -13,8 +13,21 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   const [isAuthPopupOpen, setAuthPopupOpen] = useState(false);
-  const [isDropdownOpen, setDropdownOpen] = useState(false); 
-  const [isNavbarOpen, setNavbarOpen] = useState(false); 
+  const [isDropdownOpen, setDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setDropdownOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   const handleProfileClick = () => {
     if (!isLoggedIn) {
@@ -25,8 +38,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   };
 
   const handleDropDownClick = () => {
-    setDropdownOpen(!isDropdownOpen);  
-    setNavbarOpen(false);  
+    setDropdownOpen(!isDropdownOpen);
   };
 
   const closeAuthPopup = () => {
@@ -35,67 +47,63 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
 
   return (
     <header className="w-full flex flex-col shadow-md">
-      <div className="flex justify-between items-center p-4 gap-2 bg-[#3A2F6F] text-white">
+      <div className="flex justify-between items-center p-3 sm:p-4 gap-2 bg-[#3A2F6F] text-white">
         {/* Dropdown Button for Mobile */}
         <div className="lg:hidden cursor-pointer" onClick={handleDropDownClick}>
-          <span className="text-3xl">&#9776;</span>
+          <span className="text-2xl sm:text-3xl">&#9776;</span>
         </div>
 
-        <Link href="/" className="instrumentserif" style={{ fontSize: "28px" }}>
+        <Link href="/" className="instrumentserif text-xl sm:text-2xl lg:text-3xl">
           Raamatupood
         </Link>
 
-        <div className="flex items-center ml-auto gap-4">
+        <div className="flex items-center ml-auto gap-3 sm:gap-4">
         {!isLoggedIn && (
             <div
-              className="cursor-pointer text-white hover:text-[#E31A7E]"
+              className="cursor-pointer text-white hover:text-[#E31A7E] block"
               onClick={handleProfileClick}
             >
-              <CgProfile size={32} />
+              <CgProfile className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
             </div>
           )}
 
           {isLoggedIn && (
-            <div className="lg:block">
-              <PinkButton label="Logi välja" onClick={handleProfileClick} className="px-4 py-2" />
+            <div className="hidden sm:block lg:block">
+              <PinkButton label="Logi välja" onClick={handleProfileClick} className="px-2 py-1 sm:px-4 sm:py-2" />
             </div>
           )}
 
           <div
             className="cursor-pointer flex items-center gap-2 hover:text-[#E31A7E]"
           >
-            <MdOutlineShoppingCart size={32} />
+            <MdOutlineShoppingCart className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
           </div>
         </div>
       </div>
 
-      {isNavbarOpen && (
-          <div>
-          {isDropdownOpen && <DropdownMenu />}
-        </div>
-      )}
+      {isDropdownOpen && <DropdownMenu />}
 
       {/* Desktop Navbar */}
-      <div className="hidden lg:flex w-full bg-[#4AAEC5] py-3">
-        <nav className="flex justify-center gap-10 w-full">
-          <a href="/kataloog?catalogName=Kultuur%20ja%20ühiskond" className="hover:text-[#E31A7E]">
+      <div className="hidden lg:flex w-full bg-[#4AAEC5] py-2 sm:py-3">
+        <nav className="flex justify-center gap-5 sm:gap-10 w-full">
+          <a href="/kataloog?catalogName=Kultuur%20ja%20ühiskond" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Kultuur ja ühiskond
           </a>
-          <a href="/kataloog?catalogName=Õppekirjandus" className="hover:text-[#E31A7E]">
+          <a href="/kataloog?catalogName=Õppekirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Õppekirjandus
           </a>
-          <a href="/kataloog?catalogName=Teaduskirjandus" className="hover:text-[#E31A7E]">
+          <a href="/kataloog?catalogName=Teaduskirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Teaduskirjandus
           </a>
-          <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E]">
+          <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Hobid
           </a>
     {isLoggedIn && (
       <>
-        <Link href="#" className="hover:text-[#E31A7E]">
+        <Link href="#" className="hover:text-[#E31A7E] text-sm lg:text-base">
           Minu Raamatud
         </Link>
-        <Link href="#" className="hover:text-[#E31A7E]">
+        <Link href="#" className="hover:text-[#E31A7E] text-sm lg:text-base">
           Lisa Raamat
         </Link>
       </>

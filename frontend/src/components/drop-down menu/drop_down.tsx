@@ -30,7 +30,7 @@ const DropdownMenu = () => {
   return (
     <div className="fixed top-0 left-0 bg-[#4FC1E9] p-10 sm:p-14 md:p-16 lg:p-18 xl:p-20 w-full min-h-[500px] z-50">
       <div className="flex justify-between items-center mb-8">
-        <h2 className="text-white font-bold text-4xl sm:text-5xl md:text-6xl">
+        <h2 className="mr-5 text-white font-bold text-4xl sm:text-5xl md:text-6xl">
           Kategooriad
         </h2>
 
@@ -45,34 +45,34 @@ const DropdownMenu = () => {
       <ul className="flex flex-col gap-6">
         <a
           href="/kataloog?catalogName=Kultuur%20ja%20ühiskond"
-          className="text-white font-medium hover:text-[#E31A7E] text-2xl sm:text-3xl md:text-4xl"
+          className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
           Kultuur ja ühiskond
         </a>
         <a
           href="/kataloog?catalogName=Õppekirjandus"
-          className="text-white font-medium hover:text-[#E31A7E] text-2xl sm:text-3xl md:text-4xl"
+          className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
           Õppekirjandus
         </a>
         <a
           href="/kataloog?catalogName=Teaduskirjandus"
-          className="text-white font-medium hover:text-[#E31A7E] text-2xl sm:text-3xl md:text-4xl"
+          className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
           Teaduskirjandus
         </a>
         <a
           href="/kataloog?catalogName=Hobid"
-          className="text-white font-medium hover:text-[#E31A7E] text-2xl sm:text-3xl md:text-4xl"
+          className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
           Hobid
         </a>
         {isLoggedIn && (
           <>
-            <li className="text-white font-medium hover:underline text-2xl sm:text-3xl md:text-4xl">
+            <li className="text-white font-medium hover:underline text-xl sm:text-2xl md:text-3xl">
               Minu raamatud
             </li>
-            <li className="text-white font-medium hover:underline text-2xl sm:text-3xl md:text-4xl">
+            <li className="text-white font-medium hover:underline text-xl sm:text-2xl md:text-3xl">
               Lisa raamat
             </li>
           </>
@@ -80,10 +80,12 @@ const DropdownMenu = () => {
       </ul>
 
       <div className="mt-12 flex justify-center">
-        <PinkButton
-          label={isLoggedIn ? "Logi välja" : "Logi sisse"}
-          onClick={isLoggedIn ? handleToggleLogin : openLoginPopup}
-        />
+        {isLoggedIn && (
+          <PinkButton
+          label="Logi välja"
+          onClick={handleToggleLogin}
+          />
+        )}
       </div>
 
       {isLoginVisible && (
