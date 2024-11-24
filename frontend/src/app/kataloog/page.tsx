@@ -66,19 +66,21 @@ const CatalogPage = () => {
     },
   ];
   
-  return (
-    <div>
-      {loading ? (
-        <div>Loading...</div> // Show loading message until catalogName is set
-      ) : (
-        <div className="font-[family-name:var(--font-geist-sans)]">
-          <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
+return (
+  <div>
+    {loading ? (
+      <div>Loading...</div> // Show loading message until catalogName is set
+    ) : (
+      <div className="flex flex-col min-h-screen max-w-[1920px] mx-auto font-[family-name:var(--font-geist-sans)]">
+        <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
+        <main className="flex-grow">
           <Catalog bookList={books} catalogName={catalogName} />
-          <Footer />
-        </div>
-      )}
-    </div>
-  );
+        </main>
+        <Footer />
+      </div>
+    )}
+  </div>
+);
 };
 
 export default CatalogPage;
