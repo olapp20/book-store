@@ -1,10 +1,10 @@
-"use client";
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { CgProfile } from "react-icons/cg";
 import Link from "next/link";
 import LoginRegister from "./login/login_register";
 import DropdownMenu from "./drop-down menu/drop_down";
+import PinkButton from "./buttons/pink_button";
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -15,6 +15,24 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   const [isAuthPopupOpen, setAuthPopupOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
 
+  useEffect(() => {
+    // This effect is currently not doing anything, consider removing it if not needed
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setDropdownOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   const handleProfileClick = () => {
     if (!isLoggedIn) {
       setAuthPopupOpen(true);
@@ -23,7 +41,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
     }
   };
 
-  const handleCartClick = () => {
+  const handleDropDownClick = () => {
     setDropdownOpen(!isDropdownOpen);
   };
 
@@ -33,50 +51,51 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
 
   return (
     <header className="w-full flex flex-col shadow-md">
-      <div className="flex justify-between items-center p-4 bg-[#3A2F6F] text-white">
-        <Link href="/" className="instrumentserif" style={{ fontSize: "28px" }}>
+      <div className="flex justify-between items-center p-3 sm:p-4 gap-2 bg-[#3A2F6F] text-white">
+        {/* Dropdown Button for Mobile */}
+        <div className="lg:hidden cursor-pointer" onClick={handleDropDownClick}>
+          <span className="text-2xl sm:text-3xl">&#9776;</span>
+        </div>
+
+        <Link href="/" className="instrumentserif text-xl sm:text-2xl lg:text-3xl">
           Raamatupood
         </Link>
-        <div className="flex items-center ml-auto gap-4">
-          <div
-            className="cursor-pointer text-white hover:text-[#E31A7E]"
-            onClick={handleProfileClick}
-          >
-            <CgProfile size={32} />
-          </div>
+
+        <div className="flex items-center ml-auto gap-3 sm:gap-4">
+          {!isLoggedIn ? (
+            <div
+              className="cursor-pointer text-white hover:text-[#E31A7E] block"
+              onClick={handleProfileClick}
+            >
+              <CgProfile className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
+            </div>
+          ) : (
+            <PinkButton label="Logi välja" onClick={handleProfileClick} className="px-2 py-1 sm:px-4 sm:py-2" />
+          )}
+
           <div
             className="cursor-pointer flex items-center gap-2 hover:text-[#E31A7E]"
-            onClick={handleCartClick}
           >
-            <MdOutlineShoppingCart size={32} />
+            <MdOutlineShoppingCart className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
           </div>
         </div>
       </div>
 
-      <div className="w-full bg-[#4AAEC5] py-3">
-        <nav className="flex justify-center gap-10">
-          <a
-            href="/kataloog?catalogName=Kultuur%20ja%20ühiskond"
-            className="hover:text-[#E31A7E]"
-          >
+      {isDropdownOpen && <DropdownMenu />}
+
+      {/* Desktop Navbar */}
+      <div className="hidden lg:flex w-full bg-[#4AAEC5] py-2 sm:py-3">
+        <nav className="flex justify-center gap-5 sm:gap-10 w-full">
+          <a href="/kataloog?catalogName=Kultuur%20ja%20ühiskond" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Kultuur ja ühiskond
           </a>
-          <a
-            href="/kataloog?catalogName=Õppekirjandus"
-            className="hover:text-[#E31A7E]"
-          >
+          <a href="/kataloog?catalogName=Õppekirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Õppekirjandus
           </a>
-          <a
-            href="/kataloog?catalogName=Teaduskirjandus"
-            className="hover:text-[#E31A7E]"
-          >
+          <a href="/kataloog?catalogName=Teaduskirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Teaduskirjandus
           </a>
-          <a
-            href="/kataloog?catalogName=Hobid"
-            className="hover:text-[#E31A7E]"
-          >
+          <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Hobid
           </a>
           {isLoggedIn && (
@@ -92,13 +111,8 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </nav>
       </div>
 
-      {isDropdownOpen && (
-        <div>
-          <DropdownMenu />
-        </div>
-      )}
-
-      <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} onLogin={onLoginLogout} />
+      {isDropdownOpen && <DropdownMenu />}
+      <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} />
     </header>
   );
 };

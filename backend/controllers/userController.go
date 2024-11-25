@@ -86,7 +86,11 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.Cookie
 		http.Error(w, "Viga kasutaja loomisel", http.StatusInternalServerError)
 		return
 	}
+
+	// Set content type header first
+	w.Header().Set("Content-Type", "application/json")
 	sessionCreate(w, r, store, userID)
+	json.NewEncoder(w).Encode(map[string]int{"user_id": userID})
 	w.WriteHeader(http.StatusCreated)
 }
 
@@ -132,7 +136,9 @@ func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieSto
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	sessionCreate(w, r, store, user.ID)
+	json.NewEncoder(w).Encode(map[string]int{"user_id": user.ID})
 }
 
 func sessionCreate(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore, userID int) {
@@ -140,8 +146,4 @@ func sessionCreate(w http.ResponseWriter, r *http.Request, store *sessions.Cooki
 	session, _ := store.Get(r, "session-name")
 	session.Values["user_id"] = userID
 	session.Save(r, w)
-
-	// Return user ID on successful login
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]int{"user_id": userID})
 }

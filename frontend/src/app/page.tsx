@@ -72,7 +72,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
+    <div className="max-w-[1920px] mx-auto grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-20 font-[family-name:var(--font-geist-sans)]">
       <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
       <main className="flex flex-col gap-2 row-start-2 items-center sm:items-start">
 
@@ -87,7 +87,7 @@ export default function Home() {
         )}
 
         {/* Book cards section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-52">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 md:gap-20">
           {books.map((book, index) => (
             <BookCard 
               key={index}

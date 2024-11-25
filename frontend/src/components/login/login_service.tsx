@@ -14,8 +14,14 @@ export const useLoginService = (): LoginService => {
   const checkLoginStatus = () => {
     const userData = sessionStorage.getItem('user');
     if (userData) {
-      const user = JSON.parse(userData);
-      setIsLoggedIn(user.isLoggedIn);
+      try {
+        const user = JSON.parse(userData);
+        setIsLoggedIn(user.isLoggedIn);
+      } catch (error) {
+        console.error('Failed to parse user data:', error);
+        setIsLoggedIn(false);
+        sessionStorage.removeItem('user'); // Clear corrupted data
+      }
     } else {
       setIsLoggedIn(false);
     }

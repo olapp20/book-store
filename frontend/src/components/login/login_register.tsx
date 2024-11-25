@@ -1,7 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import LoginFormComponent from './login_component';
+import React, { useState, ChangeEvent, FormEvent, MouseEvent } from 'react';
 import Popup from '../popup/popup';
 
 interface LoginRegisterProps {
@@ -10,18 +9,18 @@ interface LoginRegisterProps {
   onLogin?: () => void;
 }
 
-interface AuthPopupProps {
+interface FormProps {
   onClose: () => void;
   onLogin?: () => void;
 }
 
 // Login Form Component
-const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ onClose, onLogin }) => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+const LoginForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [error, setError] = useState<string>('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     try {
@@ -35,13 +34,13 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
 
       if (response.ok) {
         const data = await response.json();
-        // Store user data in sessionStorage
         sessionStorage.setItem('user', JSON.stringify({
           username: data.username,
-          isLoggedIn: true
+          isLoggedIn: true,
         }));
         console.log('Sisselogimine õnnestus');
         if (onLogin) onLogin();
+        window.location.reload(); // Reload the page to update the header
         onClose();
       } else {
         const data = await response.text();
@@ -54,34 +53,29 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-black">
-      {error && (
-        <div className="text-red-500 text-center mb-4">
-          {error}
-        </div>
-      )}
-      <div>
-        <input 
-          type="text" 
-          value={username}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
-          className="w-full border rounded px-3 py-2 mt-2" 
-          placeholder="Kasutajanimi" 
-          required 
-        />
-      </div>
-      <div>
-        <input 
-          type="password" 
-          value={password}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-          className="w-full border rounded px-3 py-2 mt-2 mb-2" 
-          placeholder="Parool" 
-          required 
-        />
-      </div>
-      <div className='flex justify-center'>
-        <button type="submit" className="bg-[#E31A7E] text-white rounded-full px-4 py-3 mt-2 hover:bg-[#C40079] transition">
+    <form onSubmit={handleSubmit} className="mt-4 space-y-7">
+      {error && <div className="text-red-500 text-center mb-4">{error}</div>}
+      <input
+        type="text"
+        value={username}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+        className="w-full border rounded px-3 py-2 mt-2 text-black"
+        placeholder="Kasutajanimi"
+        required
+      />
+      <input
+        type="password"
+        value={password}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+        className="w-full border rounded px-3 py-2 mt-2 mb-2 text-black"
+        placeholder="Parool"
+        required
+      />
+      <div className="flex justify-center">
+        <button
+          type="submit"
+          className="bg-[#E31A7E] text-white rounded-full px-4 py-3 hover:bg-[#C40079] transition"
+        >
           Logi sisse
         </button>
       </div>
@@ -90,12 +84,12 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
 };
 
 // Register Form Component
-const RegisterForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ onClose, onLogin }) => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+const RegisterForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [error, setError] = useState<string>('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     try {
@@ -109,13 +103,13 @@ const RegisterForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({
 
       if (response.ok) {
         const data = await response.json();
-        // Store user data in sessionStorage after successful registration
         sessionStorage.setItem('user', JSON.stringify({
           username: data.username,
-          isLoggedIn: true
+          isLoggedIn: true,
         }));
         console.log('Registreerimine õnnestus');
         if (onLogin) onLogin();
+        window.location.reload(); // Reload the page to update the header
         onClose();
       } else {
         const data = await response.text();
@@ -128,34 +122,29 @@ const RegisterForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-black">
-      {error && (
-        <div className="text-red-500 text-center mb-4">
-          {error}
-        </div>
-      )}
-      <div>
-        <input 
-          type="text"
-          value={username}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
-          className="w-full border rounded px-3 py-2 mt-2" 
-          placeholder="Kasutajanimi" 
-          required 
-        />
-      </div>
-      <div>
-        <input 
-          type="password"
-          value={password}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-          className="w-full border rounded px-3 py-2 mt-2 mb-2" 
-          placeholder="Parool" 
-          required 
-        />
-      </div>
-      <div className='flex justify-center'>
-        <button type="submit" className="bg-[#E31A7E] text-white rounded-full px-4 py-3 mt-2 hover:bg-[#C40079] transition">
+    <form onSubmit={handleSubmit} className="mt-4 space-y-7">
+      {error && <div className="text-red-500 text-center mb-4">{error}</div>}
+      <input
+        type="text"
+        value={username}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+        className="w-full border rounded px-3 py-2 mt-2 text-black"
+        placeholder="Kasutajanimi"
+        required
+      />
+      <input
+        type="password"
+        value={password}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+        className="w-full border rounded px-3 py-2 mt-2 mb-2 text-black"
+        placeholder="Parool"
+        required
+      />
+      <div className="flex justify-center">
+        <button
+          type="submit"
+          className="bg-[#E31A7E] text-white rounded-full px-4 py-3 hover:bg-[#C40079] transition"
+        >
           Registreeru
         </button>
       </div>
@@ -164,37 +153,53 @@ const RegisterForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({
 };
 
 const LoginRegister: React.FC<LoginRegisterProps> = ({ isVisible, onClose, onLogin }) => {
-  const [isLoginActive, setIsLoginActive] = useState(true);
+  const [isLoginActive, setIsLoginActive] = useState<boolean>(true);
 
   const toggleTab = (tab: 'login' | 'register') => {
     setIsLoginActive(tab === 'login');
   };
 
-  return (
-    <Popup isVisible={isVisible} onClose={onClose}>
-      {/* Tabs for Login and Register */}
-      <div className="flex justify-center gap-4">
-        <button
-          onClick={() => toggleTab('login')}
-          className={`text-lg pb-1 text-black ${isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
-        >
-          Logi sisse
-        </button>
-        <button
-          onClick={() => toggleTab('register')}
-          className={`text-lg pb-1 text-black ${!isLoginActive ? 'border-b-2 border-pink-600 text-black font-bold' : ''}`}
-        >
-          Registreeru
-        </button>
-      </div>
+  const handleClickOutside = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
 
-      {/* Forms */}
-      {isLoginActive ? (
-        <LoginForm onClose={onClose} onLogin={onLogin} />
-      ) : (
-        <RegisterForm onClose={onClose} onLogin={onLogin} />
-      )}
-    </Popup>
+  if (!isVisible) return null;
+
+  return (
+    <div
+      className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
+      onClick={handleClickOutside} // Handle click outside the modal to close it
+    >
+      <div className="bg-white rounded-lg shadow-lg w-[90%] sm:w-[70%] md:w-[50%] lg:w-[40%] p-6 relative">
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 text-3xl font-bold text-[#E31A7E] hover:text-[#C40079]"
+        >
+          &times;
+        </button>
+        <div className="flex justify-center gap-4 mb-6">
+          <button
+            onClick={() => toggleTab('login')}
+            className={`text-lg pb-1 ${isLoginActive ? 'border-b-2 border-pink-600 font-bold text-black' : 'text-black'}`}
+          >
+            Logi sisse
+          </button>
+          <button
+            onClick={() => toggleTab('register')}
+            className={`text-lg pb-1 ${!isLoginActive ? 'border-b-2 border-pink-600 font-bold text-black' : 'text-black'}`}
+          >
+            Registreeru
+          </button>
+        </div>
+        {isLoginActive ? (
+          <LoginForm onClose={onClose} onLogin={onLogin} />
+        ) : (
+          <RegisterForm onClose={onClose} onLogin={onLogin} />
+        )}
+      </div>
+    </div>
   );
 };
 
