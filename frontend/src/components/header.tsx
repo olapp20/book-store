@@ -70,7 +70,11 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
               <CgProfile className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
             </div>
           ) : (
-            <PinkButton label="Logi välja" onClick={handleProfileClick} className="px-2 py-1 sm:px-4 sm:py-2" />
+            <PinkButton 
+              label="Logi välja" 
+              onClick={handleProfileClick} 
+              className="px-1 py-0.5 sm:px-5 sm:py-3 text-[10px] sm:text-sm bg-[#E31A7E] text-white rounded-full sm:w-auto text-center hover:bg-[#C40079] transition-all"
+              />
           )}
 
           <div
