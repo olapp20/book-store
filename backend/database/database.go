@@ -1,10 +1,13 @@
 package database
 
 import (
+	"backend/models"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 )
 
 var Db *sql.DB
@@ -19,8 +22,11 @@ var booksTableCreation = `CREATE TABLE IF NOT EXISTS books (
         id SERIAL PRIMARY KEY,
         user_id INT REFERENCES users(id),
         title VARCHAR(255) NOT NULL,
+		author VARCHAR(255) NOT NULL,
         description TEXT,
+		category TEXT,
         price DECIMAL(10, 2),
+		pictureURL VARCHAR(255),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );`
 var feedbackTableCreation = `CREATE TABLE IF NOT EXISTS feedback (
@@ -108,4 +114,89 @@ func createTableSQL(tablename string) {
 	} else {
 		log.Printf("%s table already exists, skipping creation", tablename)
 	}
+}
+
+func insertBookIntoDatabase(book models.Book) error {
+	query := `INSERT INTO books (user_id, title, author, description, price, pictureURL, created_at) 
+              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`
+	_, err := Db.Exec(query, book.UserID, book.Title, book.Author, book.Description, book.Price, book.PictureURL, book.CreatedAt)
+	if err != nil {
+		return fmt.Errorf("failed to insert book: %v", err)
+	}
+	return nil
+}
+
+func loadBooksFromJSON(filePath string) (map[string]models.Book, error) {
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read file: %v", err)
+	}
+
+	var books map[string]models.Book
+	err = json.Unmarshal(data, &books)
+	if err == nil {
+		return books, nil
+	}
+	return nil, err
+}
+
+func FillBooksTable(folderPath string) {
+	/*
+		tableIsEmpty := booksTableisEmpty()
+		if !tableIsEmpty {
+			return
+	*/
+	basePath, err := os.Getwd()
+	if err != nil {
+		log.Fatalf("Error getting basePath value")
+	}
+
+	path := filepath.Join(basePath, folderPath)
+	files, err := os.ReadDir(path)
+
+	if err != nil {
+		log.Fatalf("Error reading folder: %v", err)
+	}
+
+	var allBooks []models.Book // Declare allBooks as a slice
+
+	for _, file := range files {
+		// Combine folder path with file name to get the file's full path
+		filePath := filepath.Join(path, file.Name())
+
+		// Load books from JSON file
+		books, err := loadBooksFromJSON(filePath)
+		if err != nil {
+			log.Fatalf("Error loading books from JSON: %v", err)
+		}
+
+		// Append all books from the loaded JSON to the allBooks slice
+		allBooks = append(allBooks, books...)
+	}
+
+	// Print the titles of all loaded books
+	for _, book := range allBooks {
+		log.Printf("Book Title: %s", book.Title)
+	}
+	/*
+		// Insert books into database
+		for _, book := range allBooks {
+			err := insertBookIntoDatabase(book)
+			if err != nil {
+				log.Printf("Failed to insert book: %v", err)
+			} else {
+				log.Printf("Successfully inserted book: %s", book.Title)
+			}
+		}
+	*/
+}
+
+func booksTableisEmpty() bool {
+	query := `SELECT COUNT(1) FROM books`
+	var count int
+	err := Db.QueryRow(query).Scan(&count)
+	if err != nil {
+		return false
+	}
+	return count == 0
 }
