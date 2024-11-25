@@ -66,7 +66,8 @@ const Book: NextPage = () => {
     };
 
     const handlePriceChange = (value: string) => {
-        setPrice(Number(value));
+        const numericValue = value.replace(/[^0-9]/g, '');
+        setPrice(Number(numericValue));
     };
 
     return (
