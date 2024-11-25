@@ -14,7 +14,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func RegisterUser(w http.ResponseWriter, r *http.Request) {
+func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
 	// Set CORS headers
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type")
 
@@ -70,11 +70,13 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Insert user into database
-	_, err = database.Db.Exec(`
+	// Insert user into database and get the ID
+	var userID int
+	err = database.Db.QueryRow(`
 		INSERT INTO users (username, password_hash)
 		VALUES ($1, $2)
-	`, user.Username, string(hashedPassword))
+		RETURNING id
+	`, user.Username, string(hashedPassword)).Scan(&userID)
 
 	if err != nil {
 		if strings.Contains(err.Error(), "unique constraint") {
@@ -85,6 +87,10 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Set content type header first
+	w.Header().Set("Content-Type", "application/json")
+	sessionCreate(w, r, store, userID)
+	json.NewEncoder(w).Encode(map[string]int{"user_id": userID})
 	w.WriteHeader(http.StatusCreated)
 }
 
@@ -126,16 +132,18 @@ func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieSto
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(creds.Password)); err != nil {
-		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		http.Error(w, "Vale kasutajanimi või parool", http.StatusUnauthorized)
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
+	sessionCreate(w, r, store, user.ID)
+	json.NewEncoder(w).Encode(map[string]int{"user_id": user.ID})
+}
+
+func sessionCreate(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore, userID int) {
 	// Create a session
 	session, _ := store.Get(r, "session-name")
-	session.Values["user_id"] = user.ID
+	session.Values["user_id"] = userID
 	session.Save(r, w)
-
-	// Return user ID on successful login
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]int{"user_id": user.ID})
 }

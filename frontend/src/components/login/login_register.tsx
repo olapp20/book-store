@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, ChangeEvent, FormEvent, MouseEvent } from 'react';
 import Popup from '../popup/popup';
 
 interface LoginRegisterProps {
@@ -9,13 +9,18 @@ interface LoginRegisterProps {
   onLogin?: () => void;
 }
 
-// Login Form Component
-const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ onClose, onLogin }) => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+interface FormProps {
+  onClose: () => void;
+  onLogin?: () => void;
+}
 
-  const handleSubmit = async (e: React.FormEvent) => {
+// Login Form Component
+const LoginForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [error, setError] = useState<string>('');
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     try {
@@ -35,6 +40,7 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
         }));
         console.log('Sisselogimine õnnestus');
         if (onLogin) onLogin();
+        window.location.reload(); // Reload the page to update the header
         onClose();
       } else {
         const data = await response.text();
@@ -52,7 +58,7 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
       <input
         type="text"
         value={username}
-        onChange={(e) => setUsername(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
         className="w-full border rounded px-3 py-2 mt-2 text-black"
         placeholder="Kasutajanimi"
         required
@@ -60,7 +66,7 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
       <input
         type="password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
         className="w-full border rounded px-3 py-2 mt-2 mb-2 text-black"
         placeholder="Parool"
         required
@@ -78,12 +84,12 @@ const LoginForm: React.FC<{ onClose: () => void; onLogin?: () => void }> = ({ on
 };
 
 // Register Form Component
-const RegisterForm: React.FC = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+const RegisterForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [error, setError] = useState<string>('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     try {
@@ -102,6 +108,9 @@ const RegisterForm: React.FC = () => {
           isLoggedIn: true,
         }));
         console.log('Registreerimine õnnestus');
+        if (onLogin) onLogin();
+        window.location.reload(); // Reload the page to update the header
+        onClose();
       } else {
         const data = await response.text();
         setError(data || 'Registreerimine ebaõnnestus. Palun proovige uuesti.');
@@ -118,7 +127,7 @@ const RegisterForm: React.FC = () => {
       <input
         type="text"
         value={username}
-        onChange={(e) => setUsername(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
         className="w-full border rounded px-3 py-2 mt-2 text-black"
         placeholder="Kasutajanimi"
         required
@@ -126,7 +135,7 @@ const RegisterForm: React.FC = () => {
       <input
         type="password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
         className="w-full border rounded px-3 py-2 mt-2 mb-2 text-black"
         placeholder="Parool"
         required
@@ -144,13 +153,13 @@ const RegisterForm: React.FC = () => {
 };
 
 const LoginRegister: React.FC<LoginRegisterProps> = ({ isVisible, onClose, onLogin }) => {
-  const [isLoginActive, setIsLoginActive] = useState(true);
+  const [isLoginActive, setIsLoginActive] = useState<boolean>(true);
 
   const toggleTab = (tab: 'login' | 'register') => {
     setIsLoginActive(tab === 'login');
   };
 
-  const handleClickOutside = (e: React.MouseEvent) => {
+  const handleClickOutside = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       onClose();
     }
@@ -187,7 +196,7 @@ const LoginRegister: React.FC<LoginRegisterProps> = ({ isVisible, onClose, onLog
         {isLoginActive ? (
           <LoginForm onClose={onClose} onLogin={onLogin} />
         ) : (
-          <RegisterForm />
+          <RegisterForm onClose={onClose} onLogin={onLogin} />
         )}
       </div>
     </div>

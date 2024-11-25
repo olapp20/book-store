@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { CgProfile } from "react-icons/cg";
 import Link from "next/link";
@@ -14,6 +14,10 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   const [isAuthPopupOpen, setAuthPopupOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    // This effect is currently not doing anything, consider removing it if not needed
+  }, [isLoggedIn]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -58,19 +62,19 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </Link>
 
         <div className="flex items-center ml-auto gap-3 sm:gap-4">
-        {!isLoggedIn && (
+          {!isLoggedIn ? (
             <div
               className="cursor-pointer text-white hover:text-[#E31A7E] block"
               onClick={handleProfileClick}
             >
               <CgProfile className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
             </div>
-          )}
-
-          {isLoggedIn && (
-            <div className="hidden sm:block lg:block">
-              <PinkButton label="Logi välja" onClick={handleProfileClick} className="px-2 py-1 sm:px-4 sm:py-2" />
-            </div>
+          ) : (
+            <PinkButton 
+              label="Logi välja" 
+              onClick={handleProfileClick} 
+              className="px-1 py-0.5 sm:px-5 sm:py-3 text-[10px] sm:text-sm bg-[#E31A7E] text-white rounded-full sm:w-auto text-center hover:bg-[#C40079] transition-all"
+              />
           )}
 
           <div
@@ -98,17 +102,17 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
           <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Hobid
           </a>
-    {isLoggedIn && (
-      <>
-        <Link href="#" className="hover:text-[#E31A7E] text-sm lg:text-base">
-          Minu Raamatud
-        </Link>
-        <Link href="#" className="hover:text-[#E31A7E] text-sm lg:text-base">
-          Lisa Raamat
-        </Link>
-      </>
-    )}
-  </nav>
+          {isLoggedIn && (
+            <>
+              <Link href="#" className="hover:text-[#E31A7E]">
+                Minu Raamatud
+              </Link>
+              <Link href="/raamatu-lisamine" className="hover:text-[#E31A7E]">
+                Lisa Raamat
+              </Link>
+            </>
+          )}
+        </nav>
       </div>
 
       {isDropdownOpen && <DropdownMenu />}

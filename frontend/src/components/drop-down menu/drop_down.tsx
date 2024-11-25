@@ -1,28 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import PinkButton from "../buttons/pink_button";
 import LoginRegister from "../login/login_register";
+import { useLoginService } from "../login/login_service";
 
 const DropdownMenu = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isLoggedIn } = useLoginService();
   const [isOpen, setIsOpen] = useState(true);
   const [isLoginVisible, setIsLoginVisible] = useState(false);
 
-  const handleToggleLogin = () => {
-    setIsLoggedIn(!isLoggedIn);
-  };
-
   const handleCloseMenu = () => {
     setIsOpen(false);
-  };
-
-  const openLoginPopup = () => {
-    setIsLoginVisible(true);
-  };
-
-  const closeLoginPopup = () => {
-    setIsLoginVisible(false);
   };
 
   if (!isOpen) return null;
@@ -72,21 +60,20 @@ const DropdownMenu = () => {
             <li className="text-white font-medium hover:underline text-xl sm:text-2xl md:text-3xl">
               Minu raamatud
             </li>
-            <li className="text-white font-medium hover:underline text-xl sm:text-2xl md:text-3xl">
+            <a
+              href="/raamatu-lisamine"
+              className="text-white font-medium hover:underline text-xl sm:text-2xl md:text-3xl"
+            >
               Lisa raamat
-            </li>
+            </a>
           </>
         )}
       </ul>
 
-      <div className="mt-12 flex justify-center">
-        {isLoggedIn && (
-          <PinkButton
-          label="Logi välja"
-          onClick={handleToggleLogin}
-          />
-        )}
-      </div>
+      {isLoggedIn && (
+        <div className="mt-12 flex justify-center">
+        </div>
+      )}
 
       {isLoginVisible && (
         <LoginRegister

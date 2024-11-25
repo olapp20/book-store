@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 var Db *sql.DB
@@ -17,10 +19,11 @@ var userTableCreation = `CREATE TABLE IF NOT EXISTS users (
 
 var booksTableCreation = `CREATE TABLE IF NOT EXISTS books (
         id SERIAL PRIMARY KEY,
-        user_id INT REFERENCES users(id),
+        user_id INT REFERENCES users(id) NULL,
         title VARCHAR(255) NOT NULL,
         description TEXT,
         price DECIMAL(10, 2),
+        picture BYTEA,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );`
 var feedbackTableCreation = `CREATE TABLE IF NOT EXISTS feedback (
@@ -37,9 +40,11 @@ func CreateTables() {
 	createTableSQL("books")
 	createTableSQL("feedback")
 }
+
 func GetSqlErrNoRows() error {
 	return sql.ErrNoRows
 }
+
 func ConnectToDatabase() {
 	// Use environment variables from docker-compose
 	connStr := fmt.Sprintf("user=%s password=%s dbname=%s host=postgres sslmode=disable",
@@ -63,6 +68,7 @@ func ConnectToDatabase() {
 func QueryDatabase(query string) (*sql.Rows, error) {
 	return Db.Query(query)
 }
+
 func tableExists(tablename string) (bool, error) {
 	// Check if tables already exist
 	var exists bool
@@ -81,6 +87,7 @@ func tableExists(tablename string) (bool, error) {
 	log.Println("Table does not exist")
 	return false, nil
 }
+
 func createTableSQL(tablename string) {
 	exists, err := tableExists(tablename)
 
@@ -102,10 +109,36 @@ func createTableSQL(tablename string) {
 		if err != nil {
 			log.Fatalf("Error creating %s table: %v", tablename, err)
 		} else {
-
 			log.Printf("%s table created successfully", tablename)
 		}
 	} else {
 		log.Printf("%s table already exists, skipping creation", tablename)
+	}
+}
+
+func CreateDefaultAdminUser() {
+	var exists bool
+	query := "SELECT EXISTS (SELECT FROM users WHERE id = 0)"
+	err := Db.QueryRow(query).Scan(&exists)
+
+	if err != nil {
+		log.Printf("Error checking if default admin user exists: %v", err)
+		return
+	}
+
+	if !exists {
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte("admin"), bcrypt.DefaultCost)
+		if err != nil {
+			log.Fatalf("Error hashing default admin password: %v", err)
+		}
+
+		_, err = Db.Exec(`INSERT INTO users (id, username, password_hash) VALUES (0, 'admin', $1)`, hashedPassword)
+		if err != nil {
+			log.Fatalf("Error creating default admin user: %v", err)
+		} else {
+			log.Println("Default admin user created successfully")
+		}
+	} else {
+		log.Println("Default admin user already exists, skipping creation")
 	}
 }
