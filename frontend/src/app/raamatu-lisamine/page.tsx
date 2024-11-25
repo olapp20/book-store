@@ -11,15 +11,6 @@ import TextField from '@/components/field/text_field';
 import BookSuccess from '@/components/addBook/book_add_suc';
 import { useLoginService } from '@/components/login/login_service';
 
-interface JSX {
-    IntrinsicElements: {
-        div: React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement>;
-        label: React.DetailedHTMLProps<React.LabelHTMLAttributes<HTMLLabelElement>, HTMLLabelElement>;
-        input: React.DetailedHTMLProps<React.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>;
-        img: React.DetailedHTMLProps<React.ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>;
-    }
-}
-
 const Book: NextPage = () => {
     const [isBookSuccessOpen, setBookSuccessOpen] = useState(false);
     const { isLoggedIn, handleLoginLogout } = useLoginService();
@@ -79,13 +70,13 @@ const Book: NextPage = () => {
     };
 
     return (
-        <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen p-0 gap-16 font-[family-name:var(--font-geist-sans)]">
+        <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen gap-8 sm:gap-16 font-[family-name:var(--font-geist-sans)]">
             <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
-            <div className="flex flex-col items-center justify-center w-full min-h-[80vh] gap-24 mx-auto">
-                <div className="text-[48px] text-pink-600 font-serif text-left mt-5 pr-[60%]">
+            <main className="flex flex-col items-center justify-center w-full min-h-[80vh] gap-12 sm:gap-24 mx-auto px-4 sm:px-6">
+                <h1 className="text-[32px] sm:text-[48px] text-pink-600 font-serif text-left mt-5 pr-[20%] sm:pr-[60%]">
                     Lisa raamat
-                </div>
-                <div className="w-[885px] flex flex-col gap-5 mt-10">
+                </h1>
+                <section className="w-full max-w-[885px] flex flex-col gap-5 mt-10">
                     <TextField fieldPrompt='Raamatu nimi' setInput={setTitle} />
                     <TextField fieldPrompt='Autor' setInput={setAuthor} />
                     <TextField fieldPrompt='Kategooria' setInput={setCategory} />
@@ -104,7 +95,7 @@ const Book: NextPage = () => {
                                 <img 
                                     src={URL.createObjectURL(picture)}
                                     alt="Book preview"
-                                    className="max-w-[200px] max-h-[200px] object-contain"
+                                    className="max-w-full max-h-[200px] object-contain"
                                 />
                             </div>
                         )}
@@ -117,8 +108,8 @@ const Book: NextPage = () => {
                             <BookSuccess onClick={closeBookSuccess} />
                         </Popup>
                     )}
-                </div>
-            </div>
+                </section>
+            </main>
             <Footer />
         </div>
     );
