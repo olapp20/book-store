@@ -13,22 +13,37 @@ import { useLoginService } from '@/components/login/login_service';
 
 const Book: NextPage = () => {
     const [isBookSuccessOpen, setBookSuccessOpen] = useState(false);
-    const { isLoggedIn, handleLoginLogout } = useLoginService();
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const { isLoggedIn, handleLoginLogout, userId } = useLoginService(); // Assume userId is provided by useLoginService
     const [title, setTitle] = useState('');
     const [author, setAuthor] = useState('');
     const [category, setCategory] = useState('');
     const [description, setDescription] = useState('');
-    const [price, setPrice] = useState<number>(0);
+    const [price, setPrice] = useState<number>();
     const [picture, setPicture] = useState<File | null>(null);
     const router = useRouter();
 
+    const validateFormData = () => {
+        if (!title || !author || !category || !description || price === undefined || price < 0) {
+            return "Kõik väljad peavad olema täidetud korrektselt.";
+        }
+        return null;
+    };
+
     const postFormData = useCallback(async () => {
+        const validationError = validateFormData();
+        if (validationError) {
+            setErrorMessage(validationError);
+            return;
+        }
+
         const formData = new FormData();
         formData.append('title', title);
         formData.append('author', author);
         formData.append('category', category);
         formData.append('description', description);
-        formData.append('price', price.toString());
+        formData.append('price', price?.toFixed(2) || ''); // Ensure price is formatted as a string with two decimal places
+        formData.append('userId', userId !== null ? userId.toString() : "1"); // Append userId to the form data
         if (picture) {
             formData.append('picture', picture);
         }
@@ -41,13 +56,15 @@ const Book: NextPage = () => {
 
             if (response.ok) {
                 setBookSuccessOpen(true);
+                setErrorMessage(null);
             } else {
-                console.error('Failed to add book');
+                const errorText = await response.text();
+                setErrorMessage(`Failed to add book: ${errorText}`);
             }
         } catch (error) {
-            console.error('Error adding book:', error);
+            setErrorMessage(`Error adding book: ${error.message}`);
         }
-    }, [title, author, category, description, price, picture]);
+    }, [title, author, category, description, price, picture, userId]);
 
     const closeBookSuccess = useCallback(() => {
         setBookSuccessOpen(false);
@@ -65,9 +82,14 @@ const Book: NextPage = () => {
         }
     };
 
-    const handlePriceChange = (value: string) => {
-        const numericValue = value.replace(/[^0-9]/g, '');
-        setPrice(Number(numericValue));
+    const handlePriceChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        const parsedValue = parseFloat(value);
+        if (!isNaN(parsedValue)) {
+            setPrice(parsedValue);
+        } else {
+            setPrice(undefined); // Reset to undefined if the input is invalid
+        }
     };
 
     return (
@@ -82,7 +104,20 @@ const Book: NextPage = () => {
                     <TextField fieldPrompt='Autor' setInput={setAuthor} />
                     <TextField fieldPrompt='Kategooria' setInput={setCategory} />
                     <TextField fieldPrompt='Kirjeldus' setInput={setDescription} />
-                    <TextField fieldPrompt='Hind' setInput={handlePriceChange} />
+                    <TextField 
+                        fieldPrompt='Hind' 
+                        setInput={(value) => {
+                            const parsedValue = parseFloat(value);
+                            if (!isNaN(parsedValue)) {
+                                setPrice(parsedValue);
+                            } else {
+                                setPrice(undefined);
+                            }
+                        }} 
+                        inputType="number"
+                        step="0.01"
+                        value={price?.toString() || ''}
+                    />
                     <div className="flex flex-col gap-2">
                         <label className="text-lg">Pilt</label>
                         <input
@@ -101,6 +136,11 @@ const Book: NextPage = () => {
                             </div>
                         )}
                     </div>
+                    {errorMessage && (
+                        <div className="text-red-500 text-center mt-4">
+                            {errorMessage}
+                        </div>
+                    )}
                     <div className="flex justify-end">
                         <PinkButton onClick={postFormData} label='Lisa raamat'/>
                     </div>

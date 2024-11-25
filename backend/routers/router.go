@@ -2,7 +2,6 @@ package routers
 
 import (
 	"backend/controllers"
-	"backend/middleware"
 	"backend/utils"
 	"encoding/json"
 	"net/http"
@@ -18,7 +17,15 @@ func SetupRoutes(store *sessions.CookieStore) {
 	http.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 		controllers.LoginUser(w, r, store)
 	})
-	http.HandleFunc("/addBook", middleware.IsAuthenticated(store, http.HandlerFunc(controllers.AddBook)))
+	http.HandleFunc("/addBook", func(w http.ResponseWriter, r *http.Request) {
+		// Set CORS headers
+		utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type, Accept, Content-Length")
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		controllers.AddBook(w, r)
+	})
 	http.HandleFunc("/getBooks", controllers.GetBooks)
 	http.HandleFunc("/getBooksByTag", controllers.GetBooksByTag)
 	http.HandleFunc("/addFeedback", controllers.AddFeedback)

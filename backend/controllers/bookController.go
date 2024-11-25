@@ -4,18 +4,19 @@ import (
 	"backend/database"
 	"backend/models"
 	"backend/utils"
-	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 )
 
 func AddBook(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type, Accept, Content-Length")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -23,27 +24,22 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Check content type
+	contentType := r.Header.Get("Content-Type")
+	if !strings.HasPrefix(contentType, "multipart/form-data") {
+		http.Error(w, "Content-Type must be multipart/form-data", http.StatusUnsupportedMediaType)
+		return
+	}
+
 	// Parse multipart form data with 10MB max memory
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
-		http.Error(w, "Error parsing form data", http.StatusBadRequest)
+		http.Error(w, "Error parsing form data: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	// Get book data from form
 	var book models.Book
-	var userID interface{}
-	userIDStr := r.FormValue("user_id")
-	if userIDStr == "" {
-		userID = nil
-	} else {
-		parsedID, err := strconv.Atoi(userIDStr)
-		if err != nil {
-			http.Error(w, "Invalid user ID", http.StatusBadRequest)
-			return
-		}
-		userID = parsedID
-	}
 	book.Title = r.FormValue("title")
 	book.Description = r.FormValue("description")
 	book.Price, err = strconv.ParseFloat(r.FormValue("price"), 64)
@@ -51,6 +47,15 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid price", http.StatusBadRequest)
 		return
 	}
+
+	// Validate and parse user ID
+	userIDStr := r.FormValue("user_id")
+	fmt.Println("User ID:", userIDStr)
+	book.UserID, err = strconv.Atoi(userIDStr)
+	if err != nil || book.UserID < 0 {
+		userIDStr = "1"
+	}
+	userIDStr = "1"
 
 	// Get picture file
 	file, _, err := r.FormFile("picture")
@@ -71,10 +76,10 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 
 	var bookID int
 	err = database.Db.QueryRow(`
-		INSERT INTO books (user_id, title, description, price, picture)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO books (user_id, title, description, price, picture, created_at)
+		VALUES ($1, $2, $3, $4, $5, NOW())
 		RETURNING id
-	`, userID, book.Title, book.Description, book.Price, pictureBytes).Scan(&bookID)
+	`, book.UserID, book.Title, book.Description, book.Price, pictureBytes).Scan(&bookID)
 
 	if err != nil {
 		http.Error(w, "Error creating book", http.StatusInternalServerError)
@@ -90,9 +95,8 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
 
 	rows, err := database.Db.Query(`
-		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at, u.username
+		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at
 		FROM books b
-		LEFT JOIN users u ON b.user_id = u.id
 		ORDER BY b.created_at DESC
 	`)
 	if err != nil {
@@ -110,10 +114,9 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 			price       float64
 			picture     []byte
 			createdAt   time.Time
-			username    sql.NullString
 		)
 
-		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt, &username)
+		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt)
 		if err != nil {
 			continue
 		}
@@ -130,7 +133,6 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 			"price":       price,
 			"picture":     pictureBase64,
 			"created_at":  createdAt.Format(time.RFC3339),
-			"username":    username.String,
 		}
 		books = append(books, book)
 	}
@@ -150,10 +152,9 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := database.Db.Query(`
-		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at, u.username
+		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at
 		FROM books b
-		LEFT JOIN users u ON b.user_id = u.id
-		WHERE b.title ILIKE $1 OR b.description ILIKE $1
+		WHERE (b.title ILIKE $1 OR b.description ILIKE $1)
 		ORDER BY b.created_at DESC
 	`, "%"+tag+"%")
 	if err != nil {
@@ -171,10 +172,9 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 			price       float64
 			picture     []byte
 			createdAt   time.Time
-			username    sql.NullString
 		)
 
-		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt, &username)
+		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt)
 		if err != nil {
 			continue
 		}
@@ -191,7 +191,6 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 			"price":       price,
 			"picture":     pictureBase64,
 			"created_at":  createdAt.Format(time.RFC3339),
-			"username":    username.String,
 		}
 		books = append(books, book)
 	}

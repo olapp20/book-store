@@ -36,6 +36,7 @@ func main() {
 	database.ConnectToDatabase()
 	// Create tables (if needed)
 	database.CreateTables()
+	database.CreateDefaultAdminUser()
 	// Setup routes
 	routers.SetupRoutes(store)
 
