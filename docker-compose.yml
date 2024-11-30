@@ -36,10 +36,14 @@ services:
       - "${POSTGRES_PORT}:5432" # Expose PostgreSQL port to host  
   backend:
     container_name: backend
+    working_dir: /backend
     build:
       context: ./backend
       args:
         PORT: 8080
+    volumes:
+      - ./backend:/backend
+      - ./backend/databaseData:/backend/databaseData
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER} 

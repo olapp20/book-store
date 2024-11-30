@@ -2,6 +2,9 @@ package main
 
 import (
 	"backend/database"
+	"backend/routers"
+	"fmt"
+	"log"
 	"net/http"
 	"os"
 
@@ -30,21 +33,22 @@ func init() {
 
 func main() {
 
+	// Connect to PostgreSQL database
+	database.ConnectToDatabase()
+	// Create tables (if needed)
+	database.CreateTables()
+	// Fill book tables (if needed)
 	database.FillBooksTable("databaseData")
-	/*
-		// Connect to PostgreSQL database
-		database.ConnectToDatabase()
-		// Create tables (if needed)
-		database.CreateTables()
-		// Setup routes
-		routers.SetupRoutes(store)
 
-		port := os.Getenv("PORT")
-		if port == "" {
-			port = "8080"
-		}
+	// Setup routes
+	routers.SetupRoutes(store)
 
-		fmt.Printf("Server started on port %s\n", port)
-		log.Fatal(http.ListenAndServe(":"+port, nil))
-	*/
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	fmt.Printf("Server started on port %s\n", port)
+	log.Fatal(http.ListenAndServe(":"+port, nil))
+
 }

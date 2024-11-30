@@ -117,22 +117,34 @@ func createTableSQL(tablename string) {
 }
 
 func insertBookIntoDatabase(book models.Book) error {
-	query := `INSERT INTO books (user_id, title, author, description, price, pictureURL, created_at) 
+	query := `INSERT INTO books (user_id, title, author, description, category, price, pictureURL, created_at) 
               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`
-	_, err := Db.Exec(query, book.UserID, book.Title, book.Author, book.Description, book.Price, book.PictureURL, book.CreatedAt)
+	_, err := Db.Exec(query, book.UserID, book.Title, book.Author, book.Description,
+		book.Category, book.Price, book.PictureURL, book.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to insert book: %v", err)
 	}
 	return nil
 }
-
-func loadBooksFromJSON(filePath string) (map[string]models.Book, error) {
+func insertAdminIntoDatabase(user models.User) error {
+	query := `
+		INSERT INTO users (ID, username, password_hash)
+		VALUES ($1, $2, $3)
+	`
+	// Insert user into database
+	_, err := Db.Exec(query, user.ID, user.Username, string(user.PasswordHash))
+	if err != nil {
+		return fmt.Errorf("failed to insert user: %v", err)
+	}
+	return nil
+}
+func loadBooksFromJSON(filePath string) (map[string][]models.Book, error) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read file: %v", err)
 	}
 
-	var books map[string]models.Book
+	books := make(map[string][]models.Book)
 	err = json.Unmarshal(data, &books)
 	if err == nil {
 		return books, nil
@@ -141,27 +153,29 @@ func loadBooksFromJSON(filePath string) (map[string]models.Book, error) {
 }
 
 func FillBooksTable(folderPath string) {
-	/*
-		tableIsEmpty := booksTableisEmpty()
-		if !tableIsEmpty {
-			return
-	*/
+	tableIsEmpty := booksTableisEmpty()
+	if !tableIsEmpty {
+		return
+	}
+
+	var user = models.User{ID: 0, Username: "Admin", Password: "password"}
+	insertAdminIntoDatabase(user)
+
 	basePath, err := os.Getwd()
+
 	if err != nil {
 		log.Fatalf("Error getting basePath value")
 	}
 
 	path := filepath.Join(basePath, folderPath)
+
 	files, err := os.ReadDir(path)
 
 	if err != nil {
 		log.Fatalf("Error reading folder: %v", err)
 	}
 
-	var allBooks []models.Book // Declare allBooks as a slice
-
 	for _, file := range files {
-		// Combine folder path with file name to get the file's full path
 		filePath := filepath.Join(path, file.Name())
 
 		// Load books from JSON file
@@ -170,25 +184,25 @@ func FillBooksTable(folderPath string) {
 			log.Fatalf("Error loading books from JSON: %v", err)
 		}
 
-		// Append all books from the loaded JSON to the allBooks slice
-		allBooks = append(allBooks, books...)
-	}
+		for key, bookList := range books {
+			log.Print("key is: " + key)
+			for i := 0; i < len(bookList); i++ {
 
-	// Print the titles of all loaded books
-	for _, book := range allBooks {
-		log.Printf("Book Title: %s", book.Title)
-	}
-	/*
-		// Insert books into database
-		for _, book := range allBooks {
-			err := insertBookIntoDatabase(book)
-			if err != nil {
-				log.Printf("Failed to insert book: %v", err)
-			} else {
-				log.Printf("Successfully inserted book: %s", book.Title)
+				var book models.Book
+				book = bookList[i]
+
+				err := insertBookIntoDatabase(book)
+				if err != nil {
+					log.Printf("Failed to insert book: %v", err)
+				} else {
+					log.Printf("Successfully inserted book: %s", book.Title)
+				}
+
 			}
 		}
-	*/
+
+	}
+
 }
 
 func booksTableisEmpty() bool {
