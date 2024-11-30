@@ -1,15 +1,7 @@
 "use client";
 import React from 'react';
 import CatalogBookCard from '../books/catalog_bookcard';
-
-type Book = {
-  title: string;
-  author: string;
-  price: string;
-  imageUrl: {
-    src: string;
-  };
-};
+import { Book } from '../models/book';
 
 interface CatalogProps {
   catalogName: String | undefined;
@@ -29,7 +21,7 @@ const Catalog: React.FC<CatalogProps> = ({ bookList, catalogName }) => {
         {/* Grid for Book Cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-10 max-w-[90%] md:max-w-[1200px] mx-auto">
           {bookList.map((book, index) => (
-            <CatalogBookCard key={index} book={book} />
+            <CatalogBookCard key={index} {...book} />
           ))}
         </div>
       </div>
