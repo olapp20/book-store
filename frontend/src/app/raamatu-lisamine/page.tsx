@@ -36,24 +36,29 @@ const Book: NextPage = () => {
             setErrorMessage(validationError);
             return;
         }
-
+    
         const formData = new FormData();
         formData.append('title', title);
         formData.append('author', author);
-        formData.append('category', category);
+        formData.append('category', category); // Ensure category is appended correctly
         formData.append('description', description);
         formData.append('price', price?.toFixed(2) || ''); // Ensure price is formatted as a string with two decimal places
         formData.append('userId', userId !== null ? userId.toString() : "1"); // Append userId to the form data
         if (picture) {
             formData.append('picture', picture);
         }
-
+    
+        // Debug FormData
+        for (const pair of formData.entries()) {
+            console.log(`${pair[0]}: ${pair[1]}`);
+        }
+    
         try {
             const response = await fetch('http://localhost:8080/addBook', {
                 method: 'POST',
-                body: formData
+                body: formData,
             });
-
+    
             if (response.ok) {
                 setBookSuccessOpen(true);
                 setErrorMessage(null);
@@ -62,7 +67,7 @@ const Book: NextPage = () => {
                 setErrorMessage(`Failed to add book: ${errorText}`);
             }
         } catch (error) {
-            setErrorMessage(`Error adding book: ${error.message}`);
+            console.error("Error during form submission:", error);
         }
     }, [title, author, category, description, price, picture, userId]);
 
@@ -93,7 +98,7 @@ const Book: NextPage = () => {
     };
 
     return (
-        <div className="grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen gap-8 sm:gap-16 font-[family-name:var(--font-geist-sans)]">
+        <div className="max-w-[1920px] mx-auto grid grid-rows-[auto_1fr_auto] items-center justify-items-center min-h-screen gap-8 sm:gap-16 font-[family-name:var(--font-geist-sans)]">
             <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
             <main className="flex flex-col items-center justify-center w-full min-h-[80vh] gap-12 sm:gap-24 mx-auto px-4 sm:px-6">
                 <h1 className="text-[32px] sm:text-[48px] text-pink-600 font-serif text-left mt-5 pr-[20%] sm:pr-[60%]">
@@ -102,7 +107,21 @@ const Book: NextPage = () => {
                 <section className="w-full max-w-[885px] flex flex-col gap-5 mt-10">
                     <TextField fieldPrompt='Raamatu nimi' setInput={setTitle} />
                     <TextField fieldPrompt='Autor' setInput={setAuthor} />
-                    <TextField fieldPrompt='Kategooria' setInput={setCategory} />
+                    <div className="flex flex-col gap-2">
+                        <label className="text-[25px] text-pink-600">Kategooria</label>
+                        <select
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value)}
+                            className="w-full p-2 border border-pink-600 text-gray-600 rounded-lg focus:outline-none focus:border-black focus:text-black transition-all"
+                        >
+                            <option value="">Valige kategooria</option>
+                            <option value="Ajalugu">Ajalugu</option>
+                            <option value="Ilukirjandus">Ilukirjandus</option>
+                            <option value="Kodu ja Aed">Kodu ja Aed</option>
+                            <option value="Lastekirjandus">Lastekirjandus</option>
+                        </select>
+                    </div>
+
                     <TextField fieldPrompt='Kirjeldus' setInput={setDescription} />
                     <TextField 
                         fieldPrompt='Hind' 

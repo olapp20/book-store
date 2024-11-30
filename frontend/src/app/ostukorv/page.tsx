@@ -2,10 +2,18 @@
 import Footer from "@/components/footer/footer";
 import Header from "@/components/header";
 import ShoppingCart from "@/components/shopping_cart/shopping_cart";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const ShoppingCartPage = () => {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    useEffect(() => {
+      const userData = sessionStorage.getItem('user');
+      if (userData) {
+          const user = JSON.parse(userData);
+          setIsLoggedIn(user.isLoggedIn);
+      }
+  }, []);
 
     const handleLoginLogout = () => {
         if (isLoggedIn) {
