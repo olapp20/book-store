@@ -3,7 +3,7 @@
 import type { NextPage } from 'next';
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/compat/router';
-import FeedbackSuccess from '../../components/feedback/feedback_success';
+import MessageTemplate from '@/components/popup/popup_message_template';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
 import PinkButton from '@/components/buttons/pink_button';
@@ -88,7 +88,7 @@ const Feedback: NextPage = () => {
                 {/* Success Popup */}
                 {isFeedbackSuccessOpen && (
                     <Popup isVisible={isFeedbackSuccessOpen} onClose={closeFeedbackSuccess}>
-                        <FeedbackSuccess onClick={closeFeedbackSuccess} />
+                        <MessageTemplate text='Aitäh tagasiside eest!' onClick={closeFeedbackSuccess} />
                     </Popup>
                 )}
             </div>
