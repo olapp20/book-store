@@ -32,11 +32,16 @@ func init() {
 }
 
 func main() {
+
 	// Connect to PostgreSQL database
 	database.ConnectToDatabase()
 	// Create tables (if needed)
 	database.CreateTables()
+	// Create default admin user
 	database.CreateDefaultAdminUser()
+	// Fill book tables (if needed)
+	database.FillBooksTable("databaseData")
+
 	// Setup routes
 	routers.SetupRoutes(store)
 
@@ -47,4 +52,5 @@ func main() {
 
 	fmt.Printf("Server started on port %s\n", port)
 	log.Fatal(http.ListenAndServe(":"+port, nil))
+
 }

@@ -1,10 +1,13 @@
 package database
 
 import (
+	"backend/models"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -21,8 +24,11 @@ var booksTableCreation = `CREATE TABLE IF NOT EXISTS books (
         id SERIAL PRIMARY KEY,
         user_id INT REFERENCES users(id) NULL,
         title VARCHAR(255) NOT NULL,
+		author VARCHAR(255) NOT NULL,
         description TEXT,
+		category TEXT,
         price DECIMAL(10, 2),
+		pictureURL VARCHAR(255),
         picture BYTEA,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );`
@@ -141,4 +147,100 @@ func CreateDefaultAdminUser() {
 	} else {
 		log.Println("Default admin user already exists, skipping creation")
 	}
+}
+
+func insertBookIntoDatabase(book models.Book) error {
+	query := `INSERT INTO books (user_id, title, author, description, category, price, pictureURL, created_at) 
+              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`
+	_, err := Db.Exec(query, book.UserID, book.Title, book.Author, book.Description,
+		book.Category, book.Price, book.PictureURL, book.CreatedAt)
+	if err != nil {
+		return fmt.Errorf("failed to insert book: %v", err)
+	}
+	return nil
+}
+func insertUserIntoDatabase(user models.User) error {
+	query := `
+		INSERT INTO users (ID, username, password_hash)
+		VALUES ($1, $2, $3)
+	`
+	// Insert user into database
+	_, err := Db.Exec(query, user.ID, user.Username, string(user.PasswordHash))
+	if err != nil {
+		return fmt.Errorf("failed to insert user: %v", err)
+	}
+	return nil
+}
+func loadBooksFromJSON(filePath string) (map[string][]models.Book, error) {
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read file: %v", err)
+	}
+
+	books := make(map[string][]models.Book)
+	err = json.Unmarshal(data, &books)
+	if err == nil {
+		return books, nil
+	}
+	return nil, err
+}
+
+func FillBooksTable(folderPath string) {
+	tableIsEmpty := booksTableisEmpty()
+	if !tableIsEmpty {
+		return
+	}
+
+	basePath, err := os.Getwd()
+
+	if err != nil {
+		log.Fatalf("Error getting basePath value")
+	}
+
+	path := filepath.Join(basePath, folderPath)
+
+	files, err := os.ReadDir(path)
+
+	if err != nil {
+		log.Fatalf("Error reading folder: %v", err)
+	}
+
+	for _, file := range files {
+		filePath := filepath.Join(path, file.Name())
+
+		// Load books from JSON file
+		books, err := loadBooksFromJSON(filePath)
+		if err != nil {
+			log.Fatalf("Error loading books from JSON: %v", err)
+		}
+
+		for key, bookList := range books {
+			log.Print("key is: " + key)
+			for i := 0; i < len(bookList); i++ {
+
+				var book models.Book
+				book = bookList[i]
+
+				err := insertBookIntoDatabase(book)
+				if err != nil {
+					log.Printf("Failed to insert book: %v", err)
+				} else {
+					log.Printf("Successfully inserted book: %s", book.Title)
+				}
+
+			}
+		}
+
+	}
+
+}
+
+func booksTableisEmpty() bool {
+	query := `SELECT COUNT(1) FROM books`
+	var count int
+	err := Db.QueryRow(query).Scan(&count)
+	if err != nil {
+		return false
+	}
+	return count == 0
 }
