@@ -1,6 +1,7 @@
 package bookcrawler
 
 import (
+	"backend/models"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -14,28 +15,20 @@ import (
 	"golang.org/x/exp/rand"
 )
 
-type Book struct {
-	Title       string `json:"title"`
-	Author      string `json:"author"`
-	Price       string `json:"price"`
-	PictureURL  string `json:"picture_url"`
-	Description string `json:"description"`
-}
-
 func Crawl() {
 	baseURL := "https://www.apollo.ee/raamatud/eestikeelsed-raamatud"
 	// Categories to scrape
 	categories := map[string]string{
-		"Lastekirjandus": "lastekirjandus",
+		"Ajalugu": "ajalugu",
 	}
 
-	results := make(map[string][]Book)
+	results := make(map[string][]models.Book)
 
 	// Iterate through categories and scrape data
 	for category, path := range categories {
 		categoryURL := fmt.Sprintf("%s/%s", baseURL, path)
 		fmt.Printf("Scraping category: %s (%s)\n", category, categoryURL)
-		books := scrapeCategory(categoryURL)
+		books := scrapeCategory(categoryURL, category)
 		results[category] = books
 	}
 
@@ -43,17 +36,16 @@ func Crawl() {
 	saveResults(results, "books.json")
 }
 
-func scrapeCategory(categoryURL string) []Book {
-	var books []Book
+func scrapeCategory(categoryURL string, category string) []models.Book {
+	var books []models.Book
 	c := colly.NewCollector()
 
-	// Limit the number of books to 50
+	// Limit the number of books
 	bookLimit := 50
 	bookCount := 0
 
 	// Scraping logic for each book item in the category
 	c.OnHTML("div.product", func(e *colly.HTMLElement) {
-		// If we've scraped 50 books, return early and stop scraping
 		if bookCount >= bookLimit {
 			return
 		}
@@ -67,7 +59,7 @@ func scrapeCategory(categoryURL string) []Book {
 			}
 
 			// Visit the book page and get detailed information
-			bookDetails := getBookData(bookURL)
+			bookDetails := getBookData(bookURL, category)
 
 			// Append the book to the books slice
 			books = append(books, bookDetails)
@@ -78,7 +70,6 @@ func scrapeCategory(categoryURL string) []Book {
 
 	// Handle pagination to visit the next pages of the category
 	c.OnHTML(".pagination-next a", func(e *colly.HTMLElement) {
-		// If we've scraped 50 books, return early and stop scraping
 		if bookCount >= bookLimit {
 			return
 		}
@@ -102,8 +93,8 @@ func hasProtocol(url string) bool {
 	return len(url) > 4 && (url[:4] == "http" || url[:5] == "https")
 }
 
-func getBookData(url string) Book {
-	var book Book
+func getBookData(url string, category string) models.Book {
+	var book models.Book
 
 	// Create a new chromedp context
 	ctx, cancel := chromedp.NewContext(context.Background())
@@ -124,12 +115,13 @@ func getBookData(url string) Book {
 	}
 
 	// Assign a random price ending in .99
-	rand.Seed(uint64(time.Now().UnixNano()))           // Convert int64 to uint64
-	randomPrice := float64(rand.Intn(100) + 1)         // Random number between 1 and 100
-	book.Price = fmt.Sprintf("%.2f", randomPrice+0.99) // Add 0.99 to the price
+	rand.Seed(uint64(time.Now().UnixNano()))   // Convert int64 to uint64
+	randomPrice := float64(rand.Intn(100) + 1) // Random number between 1 and 100
+	book.Price = randomPrice + 0.99
+	book.Category = category
 
 	// Log the price and image URL for debugging
-	log.Printf("Random Price: %s", book.Price)
+	log.Printf("Random Price: %.2f", book.Price)
 	if book.PictureURL != "" {
 		log.Printf("Image URL: %s", book.PictureURL)
 	}
@@ -137,7 +129,7 @@ func getBookData(url string) Book {
 	return book
 }
 
-func saveResults(data map[string][]Book, filename string) {
+func saveResults(data map[string][]models.Book, filename string) {
 	file, err := os.Create(filename)
 	if err != nil {
 		log.Fatalf("Could not create file: %v", err)
