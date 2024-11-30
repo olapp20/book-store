@@ -32,28 +32,28 @@ const DropdownMenu = () => {
 
       <ul className="flex flex-col gap-6">
         <a
-          href="/kataloog?catalogName=Kultuur%20ja%20ühiskond"
+          href="/kataloog?catalogName=Ajalugu"
           className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
-          Kultuur ja ühiskond
+          Ajalugu
         </a>
         <a
-          href="/kataloog?catalogName=Õppekirjandus"
+          href="/kataloog?catalogName=Ilukirjandus"
           className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
-          Õppekirjandus
+          Ilukirjandus
         </a>
         <a
-          href="/kataloog?catalogName=Teaduskirjandus"
+          href="/kataloog?catalogName=Kodu%20ja%20Aed"
           className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
-          Teaduskirjandus
+          Kodu ja Aed
         </a>
         <a
-          href="/kataloog?catalogName=Hobid"
+          href="/kataloog?catalogName=Lastekirjandus"
           className="text-white font-medium hover:text-[#E31A7E] text-xl sm:text-2xl md:text-3xl"
         >
-          Hobid
+          Lastekirjandus
         </a>
         {isLoggedIn && (
           <>
