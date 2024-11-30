@@ -42,6 +42,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 	var book models.Book
 	book.Title = r.FormValue("title")
 	book.Description = r.FormValue("description")
+	book.Author = r.FormValue("author")
 	book.Price, err = strconv.ParseFloat(r.FormValue("price"), 64)
 	if err != nil {
 		http.Error(w, "Invalid price", http.StatusBadRequest)
@@ -76,10 +77,10 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 
 	var bookID int
 	err = database.Db.QueryRow(`
-		INSERT INTO books (user_id, title, description, price, picture, created_at)
-		VALUES ($1, $2, $3, $4, $5, NOW())
+		INSERT INTO books (user_id, title, author, description, category, price, picture, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
 		RETURNING id
-	`, book.UserID, book.Title, book.Description, book.Price, pictureBytes).Scan(&bookID)
+	`, book.UserID, book.Title, book.Author, book.Description, book.Category, book.Price, pictureBytes).Scan(&bookID)
 
 	if err != nil {
 		http.Error(w, "Error creating book", http.StatusInternalServerError)
