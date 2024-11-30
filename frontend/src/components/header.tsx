@@ -73,10 +73,12 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
             </div>
           )}
 
-          <div
-            className="cursor-pointer flex items-center gap-2 hover:text-[#E31A7E]"
-          >
-            <MdOutlineShoppingCart className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
+          <div className="cursor-pointer flex items-center gap-2 hover:text-[#E31A7E]">
+            <Link href="/ostukorv" passHref>
+              <div className="flex items-center gap-2">
+                <MdOutlineShoppingCart className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
+              </div>
+            </Link>
           </div>
         </div>
       </div>

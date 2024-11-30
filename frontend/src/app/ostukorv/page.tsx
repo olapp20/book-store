@@ -1,0 +1,34 @@
+"use client"
+import Footer from "@/components/footer/footer";
+import Header from "@/components/header";
+import ShoppingCart from "@/components/shopping_cart/shopping_cart";
+import { useState } from "react";
+
+const ShoppingCartPage = () => {
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    const handleLoginLogout = () => {
+        if (isLoggedIn) {
+            sessionStorage.removeItem('user');
+        }
+        setIsLoggedIn(!isLoggedIn);
+    };
+
+    return (
+        <div className="max-w-[1920px] mx-auto flex flex-col min-h-screen font-[family-name:var(--font-geist-sans)]">
+          <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
+          <div className="flex flex-col items-center w-full max-w-[90%] mx-auto pt-20 pb-20 gap-8">
+            <h1 className="mb-4 text-3xl sm:text-4xl lg:text-5xl font-serif text-pink-600 text-left w-full">
+              Teie ostukorv
+            </h1>
+            <div className="w-full max-w-[1200px]">
+              <ShoppingCart />
+            </div>
+          </div>
+    
+          <Footer />
+        </div>
+      );
+    };
+
+export default ShoppingCartPage;
