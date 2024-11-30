@@ -151,50 +151,41 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := database.Db.Query(`
-		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at
-		FROM books b
-		WHERE (b.title ILIKE $1 OR b.description ILIKE $1)
-		ORDER BY b.created_at DESC
-	`, "%"+tag+"%")
+	query := `
+        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.picture, b.created_at
+        FROM books b
+        WHERE (b.title ILIKE $1 OR b.description ILIKE $1 OR b.category ILIKE $1 OR b.author ILIKE $1)
+        ORDER BY b.created_at DESC
+    `
+
+	rows, err := database.Db.Query(query, "%"+tag+"%")
 	if err != nil {
 		http.Error(w, "Error fetching books", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
 
-	var books []map[string]interface{}
+	var books []models.Book
 	for rows.Next() {
-		var (
-			id          int
-			title       string
-			description string
-			price       float64
-			picture     []byte
-			createdAt   time.Time
-		)
+		var book models.Book
+		var picture []byte // Handle raw picture bytes
 
-		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt)
+		err := rows.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &picture, &book.CreatedAt)
 		if err != nil {
-			continue
+			http.Error(w, "Error scanning book data", http.StatusInternalServerError)
+			return
 		}
 
-		pictureBase64 := ""
-		if len(picture) > 0 {
-			pictureBase64 = base64.StdEncoding.EncodeToString(picture)
-		}
-
-		book := map[string]interface{}{
-			"id":          id,
-			"title":       title,
-			"description": description,
-			"price":       price,
-			"picture":     pictureBase64,
-			"created_at":  createdAt.Format(time.RFC3339),
-		}
 		books = append(books, book)
 	}
 
+	// Check for errors from iteration
+	if err = rows.Err(); err != nil {
+		http.Error(w, "Error iterating books", http.StatusInternalServerError)
+		return
+	}
+
+	// Send JSON response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(books)
 }

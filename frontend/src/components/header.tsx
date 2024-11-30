@@ -92,17 +92,17 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       {/* Desktop Navbar */}
       <div className="hidden lg:flex w-full bg-[#4AAEC5] py-2 sm:py-3">
         <nav className="flex justify-center gap-5 sm:gap-10 w-full">
-          <a href="/kataloog?catalogName=Kultuur%20ja%20ühiskond" className="hover:text-[#E31A7E] text-sm lg:text-base">
-            Kultuur ja ühiskond
+          <a href="/kataloog?catalogName=Ajalugu" className="hover:text-[#E31A7E] text-sm lg:text-base">
+            Ajalugu
           </a>
-          <a href="/kataloog?catalogName=Õppekirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
-            Õppekirjandus
+          <a href="/kataloog?catalogName=Ilukirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
+            Ilukirjandus
           </a>
-          <a href="/kataloog?catalogName=Teaduskirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
-            Teaduskirjandus
+          <a href="/kataloog?catalogName=Kodu%20ja%20Aed" className="hover:text-[#E31A7E] text-sm lg:text-base">
+            Kodu ja Aed
           </a>
-          <a href="/kataloog?catalogName=Hobid" className="hover:text-[#E31A7E] text-sm lg:text-base">
-            Hobid
+          <a href="/kataloog?catalogName=Lastekirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
+            Lastekirjandus
           </a>
           {isLoggedIn && (
             <>

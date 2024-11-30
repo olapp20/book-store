@@ -2,27 +2,16 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { Book } from '../models/book' 
 
-type BookProps = {
-  book: {
-    title: string;
-    author: string;
-    price: string;
-    imageUrl: {
-      src: string;
-    };
-  };
-  small?: boolean;
-};
-
-const CatalogBookCard: React.FC<BookProps> = ({ book }) => {
+const CatalogBookCard: React.FC<Book> = (book) => {
   return (
     <Link href={"/tootevaade"} passHref>
       <div className="flex flex-col items-center gap-4 cursor-pointer z-fold-card">
         {/* Book Image */}
         <div className="relative w-[120px] sm:w-[150px] md:w-[175px] lg:w-[200px] xl:w-[250px] h-[200px] sm:h-[250px] md:h-[300px] lg:h-[350px] xl:h-[400px]">
           <img
-            src={book.imageUrl.src}
+            src={book.picture_url}
             alt={book.title}
             style={{
               width: "100%",
