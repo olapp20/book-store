@@ -159,7 +159,7 @@ func insertBookIntoDatabase(book models.Book) error {
 	}
 	return nil
 }
-func insertAdminIntoDatabase(user models.User) error {
+func insertUserIntoDatabase(user models.User) error {
 	query := `
 		INSERT INTO users (ID, username, password_hash)
 		VALUES ($1, $2, $3)
@@ -190,9 +190,6 @@ func FillBooksTable(folderPath string) {
 	if !tableIsEmpty {
 		return
 	}
-
-	var user = models.User{ID: 0, Username: "Admin", Password: "password"}
-	insertAdminIntoDatabase(user)
 
 	basePath, err := os.Getwd()
 

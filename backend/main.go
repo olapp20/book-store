@@ -37,10 +37,11 @@ func main() {
 	database.ConnectToDatabase()
 	// Create tables (if needed)
 	database.CreateTables()
+	// Create default admin user
+	database.CreateDefaultAdminUser()
 	// Fill book tables (if needed)
 	database.FillBooksTable("databaseData")
 
-	database.CreateDefaultAdminUser()
 	// Setup routes
 	routers.SetupRoutes(store)
 
