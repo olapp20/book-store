@@ -1,12 +1,24 @@
 import type { NextPage } from 'next';
 import Image from "next/image";
-import PotterImage from "../books/pictures/Potter.webp";
 import PinkButton from '../buttons/pink_button';
+import { Book } from '../models/book';
 
-const Offer: NextPage = () => {
+interface BookData {
+  book: Book | null;
+}
+
+const NoBookFallback = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <p className="text-lg font-semibold text-gray-600">Raamatut ei leitud!</p>
+  </div>
+);
+
+const Offer: NextPage<BookData> = ({ book }) => {
   const handleGoBack = () => {
     window.history.back();
   };
+
+  if (!book) return <NoBookFallback />;
 
   return (
     <div className="max-w-[1920px] mx-auto px-4 box-border text-left text-xl text-black font-sans relative pb-20 pt-20">
@@ -26,24 +38,24 @@ const Offer: NextPage = () => {
 
         {/* Image Section - Centered in its own flex box */}
         <div className="relative w-full min-w-[280px] sm:max-w-[350px] md:max-w-[400px] aspect-[2/3]">
-          <Image src={PotterImage} alt="Book cover" layout="fill" objectFit="cover" />
+          <Image src={book.picture_url} alt="Book cover" layout="fill" objectFit="cover" />
         </div>
 
         {/* Book Information Section */}
         <div className="flex flex-col items-center justify-center gap-6 sm:gap-8 text-center max-w-[300px] sm:max-w-[350px] md:max-w-[400px]">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold">
-            Harry Potter ja surma vägised
+            {book.title}
           </h1>
           <h2 className="text-gray-600 text-base sm:text-lg">
-            J.K. Rowling
+            {book.author}
           </h2>
           <p className="text-sm sm:text-base leading-snug">
-            Raamatu lühitutvustuse koht. Raamat on poisist kes elas. Talle meeldib võlukepiga vehkida. Viimane raamat seerias. Väga põnev
+            {book.description}
           </p>
 
           {/* Price and Button Section */}
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-4">
-            <span className="text-2xl sm:text-3xl md:text-4xl">€3.99</span>
+            <span className="text-2xl sm:text-3xl md:text-4xl">{book.price} €</span>
 
             <PinkButton 
               label="Lisa ostukorvi" 
