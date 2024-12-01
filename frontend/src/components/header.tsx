@@ -18,7 +18,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
-        setDropdownOpen(false); // Close the dropdown on large screens
+        setDropdownOpen(false);
       }
     };
 
@@ -38,44 +38,41 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   };
 
   const handleDropDownClick = () => {
-    setDropdownOpen((prev) => !prev);
+    setDropdownOpen(!isDropdownOpen);
   };
 
   const closeAuthPopup = () => {
     setAuthPopupOpen(false);
   };
 
+  const closeDropdown = () => {
+    setDropdownOpen(false);
+  };
+
   return (
     <header className="w-full flex flex-col shadow-md">
-      {/* Top Bar */}
       <div className="flex justify-between items-center p-3 sm:p-4 gap-2 bg-[#3A2F6F] text-white">
-        {/* Mobile Dropdown Toggle */}
-        <div
-          className="lg:hidden cursor-pointer"
-          onClick={handleDropDownClick}
-          aria-label="Toggle mobile menu"
-        >
+        {/* Dropdown Button for Mobile */}
+        <div className="lg:hidden cursor-pointer" onClick={handleDropDownClick}>
           <span className="text-2xl sm:text-3xl">&#9776;</span>
         </div>
 
-        {/* Logo */}
         <Link href="/" className="instrumentserif text-xl sm:text-2xl lg:text-3xl">
           Raamatupood
         </Link>
 
-        {/* Profile and Cart */}
         <div className="flex items-center ml-auto gap-3 sm:gap-4">
           {!isLoggedIn ? (
             <div
-              className="cursor-pointer text-white hover:text-[#E31A7E]"
+              className="cursor-pointer text-white hover:text-[#E31A7E] block"
               onClick={handleProfileClick}
             >
               <CgProfile className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
             </div>
           ) : (
-            <PinkButton
-              label="Logi välja"
-              onClick={handleProfileClick}
+            <PinkButton 
+              label="Logi välja" 
+              onClick={handleProfileClick} 
               className="px-1 py-0.5 sm:px-5 sm:py-3 text-[10px] sm:text-sm bg-[#E31A7E] text-white rounded-full sm:w-auto text-center hover:bg-[#C40079] transition-all"
             />
           )}
@@ -90,36 +87,29 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu */}
-      {isDropdownOpen && (
-        <DropdownMenu
-          isOpen={isDropdownOpen}
-          onClose={() => setDropdownOpen(false)}
-          className="lg:hidden"
-        />
-      )}
+      <DropdownMenu isOpen={isDropdownOpen} onClose={closeDropdown} />
 
       {/* Desktop Navbar */}
       <div className="hidden lg:flex w-full bg-[#4AAEC5] py-2 sm:py-3">
         <nav className="flex justify-center gap-5 sm:gap-10 w-full">
-          <Link href="/kataloog?catalogName=Ajalugu" className="hover:text-[#E31A7E] text-sm lg:text-base">
+          <a href="/kataloog?catalogName=Ajalugu" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Ajalugu
-          </Link>
-          <Link href="/kataloog?catalogName=Ilukirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
+          </a>
+          <a href="/kataloog?catalogName=Ilukirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Ilukirjandus
-          </Link>
-          <Link href="/kataloog?catalogName=Kodu%20ja%20Aed" className="hover:text-[#E31A7E] text-sm lg:text-base">
+          </a>
+          <a href="/kataloog?catalogName=Kodu%20ja%20Aed" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Kodu ja Aed
-          </Link>
-          <Link href="/kataloog?catalogName=Lastekirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
+          </a>
+          <a href="/kataloog?catalogName=Lastekirjandus" className="hover:text-[#E31A7E] text-sm lg:text-base">
             Lastekirjandus
-          </Link>
+          </a>
           {isLoggedIn && (
             <>
-              <Link href="#" className="hover:text-[#E31A7E] text-sm lg:text-base">
+              <Link href="#" className="hover:text-[#E31A7E]">
                 Minu Raamatud
               </Link>
-              <Link href="/raamatu-lisamine" className="hover:text-[#E31A7E] text-sm lg:text-base">
+              <Link href="/raamatu-lisamine" className="hover:text-[#E31A7E]">
                 Lisa Raamat
               </Link>
             </>
@@ -127,7 +117,6 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </nav>
       </div>
 
-      {/* Login/Register Modal */}
       <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} />
     </header>
   );

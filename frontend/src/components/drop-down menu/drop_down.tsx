@@ -1,16 +1,16 @@
-"use client";
-
+"use client"
+import React from "react";
 import { useLoginService } from "../login/login_service";
 
 interface DropdownMenuProps {
-  isOpen: boolean; // Determines if the dropdown is visible
-  onClose: () => void; // Callback to close the dropdown
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 const DropdownMenu: React.FC<DropdownMenuProps> = ({ isOpen, onClose }) => {
   const { isLoggedIn } = useLoginService();
 
-  if (!isOpen) return null; // Only render if `isOpen` is true
+  if (!isOpen) return null;
 
   return (
     <div className="fixed top-0 left-0 bg-[#4FC1E9] p-10 sm:p-14 md:p-16 lg:p-18 xl:p-20 w-full min-h-[500px] z-50">
@@ -18,9 +18,8 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ isOpen, onClose }) => {
         <h2 className="mr-5 text-white font-bold text-4xl sm:text-5xl md:text-6xl">
           Kategooriad
         </h2>
-
         <button
-          onClick={onClose} // Close the dropdown when clicked
+          onClick={onClose}
           className="text-white text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl hover:text-[#E31A7E]"
         >
           &times;
