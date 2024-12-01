@@ -8,7 +8,7 @@ import Footer from '../../components/footer/footer';
 import PinkButton from '@/components/buttons/pink_button';
 import Popup from '@/components/popup/popup';
 import TextField from '@/components/field/text_field';
-import BookSuccess from '@/components/addBook/book_add_suc';
+import MessageTemplate from '@/components/popup/popup_message_template';
 import { useLoginService } from '@/components/login/login_service';
 
 const Book: NextPage = () => {
@@ -150,7 +150,7 @@ const Book: NextPage = () => {
                     </div>
                     {isBookSuccessOpen && (
                         <Popup isVisible={isBookSuccessOpen} onClose={closeBookSuccess}>
-                            <BookSuccess onClick={closeBookSuccess} />
+                            <MessageTemplate text='Raamat on lisatud!' onClick={closeBookSuccess} />
                         </Popup>
                     )}
                 </section>

@@ -1,16 +1,17 @@
 import type { NextPage } from 'next';
 import PinkButton from '../buttons/pink_button';
 
-export type FeedbackSuccessType = {
+export type Message = {
     className?: string;
+    text?: string;
     onClick?: () => void;
 };
 
-const FeedbackSuccess: NextPage<FeedbackSuccessType> = ({ className = "", onClick }) => {
+const MessageTemplate: NextPage<Message> = ({ className = "", text="", onClick }) => {
     return (
         <div className="p-8 ">
             <div className="flex justify-center p-8">
-                <p className="text-2xl text-black leading-6">Aitäh tagasiside eest!</p>
+                <p className="text-2xl text-black leading-6">{text}</p>
             </div>
             <div className="flex justify-center">
                 <PinkButton label="Sulge" onClick={onClick} className="px-6 py-3 text-lg"/>
@@ -19,4 +20,4 @@ const FeedbackSuccess: NextPage<FeedbackSuccessType> = ({ className = "", onClic
     );
 };
 
-export default FeedbackSuccess;
+export default MessageTemplate;
