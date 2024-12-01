@@ -26,6 +26,7 @@ func SetupRoutes(store *sessions.CookieStore) {
 		}
 		controllers.AddBook(w, r)
 	})
+	http.HandleFunc("/getBookByID", controllers.GetBookByID)
 	http.HandleFunc("/getBooks", controllers.GetBooks)
 	http.HandleFunc("/getBooksByTag", controllers.GetBooksByTag)
 	http.HandleFunc("/addFeedback", controllers.AddFeedback)

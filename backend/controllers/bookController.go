@@ -190,3 +190,33 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(books)
 }
+func GetBookByID(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+
+	bookID := r.URL.Query().Get("id")
+	if bookID == "" {
+		http.Error(w, "ID parameter required", http.StatusBadRequest)
+		return
+	}
+
+	query := `
+        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.picture, b.created_at
+        FROM books b
+        WHERE b.id = $1
+    `
+
+	var book models.Book
+	var picture []byte // Handle raw picture bytes
+
+	row := database.Db.QueryRow(query, bookID)
+	err := row.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &picture, &book.CreatedAt)
+	if err != nil {
+		http.Error(w, "Error fetching book", http.StatusInternalServerError)
+		return
+	}
+
+	// Send JSON response
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(book)
+}
