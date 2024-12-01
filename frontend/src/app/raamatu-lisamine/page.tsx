@@ -67,7 +67,11 @@ const Book: NextPage = () => {
                 setErrorMessage(`Failed to add book: ${errorText}`);
             }
         } catch (error) {
-            console.error("Error during form submission:", error);
+            if (error instanceof Error) {
+                console.error("Error message:", error.message);
+              } else {
+                console.error("Unexpected error:", error);
+              }
         }
     }, [title, author, category, description, price, picture, userId]);
 
