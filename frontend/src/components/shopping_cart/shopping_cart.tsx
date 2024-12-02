@@ -2,7 +2,7 @@ import type { NextPage } from 'next';
 import Image from "next/image";
 import PotterImage from "../books/pictures/Potter.webp";
 import PinkButton from '../buttons/pink_button';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 const ShoppingCart: NextPage = () => {
   const [items, setItems] = useState([
@@ -12,6 +12,17 @@ const ShoppingCart: NextPage = () => {
     { id: 4, image: PotterImage, name: "Kuulsad naised", quantity: 1, price: "10,99 €" },
     { id: 5, image: PotterImage, name: "Fifty Shades of Grey", quantity: 4, price: "69,69 €" },
   ]);
+
+  // Function to parse price and return a number
+  const parsePrice = (price: string) => {
+    return parseFloat(price.replace(' €', '').replace(',', '.'));
+  };
+
+  // Calculate total price for an item based on quantity and unit price
+  const calculateItemTotal = (price: string, quantity: number) => {
+    const unitPrice = parsePrice(price);
+    return (unitPrice * quantity).toFixed(2);
+  };
 
   const incrementQuantity = (id: number) => {
     setItems((prevItems) =>
@@ -29,25 +40,28 @@ const ShoppingCart: NextPage = () => {
     );
   };
 
+  // Calculate total price of all items in the cart
+  const totalPrice = useMemo(() => {
+    return items.reduce((total, item) => {
+      const itemTotal = parsePrice(item.price) * item.quantity;
+      return total + itemTotal;
+    }, 0);
+  }, [items]);
+
   return (
     <div className="flex flex-col items-center bg p-4 sm:p-8">
-      {/* Table Container */}
       <div className="border border-[#E31A7E] bg-gray-150 w-full max-w-4xl mx-auto rounded-lg shadow-md">
-        {/* Table Headers */}
         <div className="hidden sm:flex flex-row justify-between border-b border-[#E31A7E] py-4 px-4 text-lg text-[#000000]">
           <div className="flex-1 text-center mb-2 sm:mb-0">Pilt</div>
           <div className="flex-1 text-center mb-2 sm:mb-0">Nimi</div>
           <div className="flex-1 text-center mb-2 sm:mb-0">Kogus</div>
           <div className="flex-1 text-center mb-2 sm:mb-0">Hind</div>
         </div>
-
-        {/* Table Rows */}
         {items.map((item) => (
           <div
             key={item.id}
             className="flex flex-col sm:flex-row justify-between items-center text-black border-b border-[#E31A7E] py-4 px-4"
           >
-            {/* Image */}
             <div className="flex-1 flex justify-center mb-2 sm:mb-0">
               <Image
                 src={item.image}
@@ -57,8 +71,6 @@ const ShoppingCart: NextPage = () => {
                 className="object-cover"
               />
             </div>
-
-            {/* Name */}
             <div className="flex-1 text-center mb-2 sm:mb-0">{item.name}</div>
 
             {/* Quantity Controls */}
@@ -80,8 +92,10 @@ const ShoppingCart: NextPage = () => {
               </button>
             </div>
 
-            {/* Price */}
-            <div className="flex-1 text-center mb-2 sm:mb-0">{item.price}</div>
+            {/* Price (updated to show price * quantity) */}
+            <div className="flex-1 text-center mb-2 sm:mb-0">
+              {calculateItemTotal(item.price, item.quantity)} €
+            </div>
           </div>
         ))}
 
@@ -90,11 +104,10 @@ const ShoppingCart: NextPage = () => {
           <div className="flex-1 text-center mb-2 sm:mb-0">Kokku</div>
           <div className="flex-1"></div>
           <div className="flex-1"></div>
-          <div className="flex-1 text-center mb-2 sm:mb-0">25,66 €</div>
+          <div className="flex-1 text-center mb-2 sm:mb-0">{totalPrice.toFixed(2).replace('.', ',')} €</div>
         </div>
       </div>
 
-      {/* Payment Button */}
       <div className="mt-8 w-full max-w-xs sm:max-w-md flex justify-center">
         <PinkButton label="Maksma" className="px-6 py-4 text-lg" />
       </div>

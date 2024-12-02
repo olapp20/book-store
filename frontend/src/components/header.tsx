@@ -16,10 +16,6 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
   const [isDropdownOpen, setDropdownOpen] = useState(false);
 
   useEffect(() => {
-    // This effect is currently not doing anything, consider removing it if not needed
-  }, [isLoggedIn]);
-
-  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
         setDropdownOpen(false);
@@ -49,6 +45,10 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
     setAuthPopupOpen(false);
   };
 
+  const closeDropdown = () => {
+    setDropdownOpen(false);
+  };
+
   return (
     <header className="w-full flex flex-col shadow-md">
       <div className="flex justify-between items-center p-3 sm:p-4 gap-2 bg-[#3A2F6F] text-white">
@@ -74,7 +74,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
               label="Logi välja" 
               onClick={handleProfileClick} 
               className="px-1 py-0.5 sm:px-5 sm:py-3 text-[10px] sm:text-sm bg-[#E31A7E] text-white rounded-full sm:w-auto text-center hover:bg-[#C40079] transition-all"
-              />
+            />
           )}
 
           <div className="cursor-pointer flex items-center gap-2 hover:text-[#E31A7E]">
@@ -87,7 +87,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </div>
       </div>
 
-      {isDropdownOpen && <DropdownMenu />}
+      <DropdownMenu isOpen={isDropdownOpen} onClose={closeDropdown} />
 
       {/* Desktop Navbar */}
       <div className="hidden lg:flex w-full bg-[#4AAEC5] py-2 sm:py-3">
@@ -117,7 +117,6 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
         </nav>
       </div>
 
-      {isDropdownOpen && <DropdownMenu />}
       <LoginRegister isVisible={isAuthPopupOpen} onClose={closeAuthPopup} />
     </header>
   );

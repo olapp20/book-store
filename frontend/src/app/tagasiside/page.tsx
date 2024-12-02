@@ -17,7 +17,6 @@ const Feedback: NextPage = () => {
     const [likesInput, setLikesInput] = useState('');
     const [dislikesInput, setDislikesInput] = useState('');
     const [recommendationValue, setRecommendationValue] = useState<boolean | null>(null);
-    const router = useRouter();
 
     useEffect(() => {
         const userData = sessionStorage.getItem('user');

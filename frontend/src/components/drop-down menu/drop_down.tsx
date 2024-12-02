@@ -1,17 +1,14 @@
-"use client";
-
-import { useState } from "react";
-import LoginRegister from "../login/login_register";
+"use client"
+import React from "react";
 import { useLoginService } from "../login/login_service";
 
-const DropdownMenu = () => {
-  const { isLoggedIn } = useLoginService();
-  const [isOpen, setIsOpen] = useState(true);
-  const [isLoginVisible, setIsLoginVisible] = useState(false);
+interface DropdownMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
 
-  const handleCloseMenu = () => {
-    setIsOpen(false);
-  };
+const DropdownMenu: React.FC<DropdownMenuProps> = ({ isOpen, onClose }) => {
+  const { isLoggedIn } = useLoginService();
 
   if (!isOpen) return null;
 
@@ -21,9 +18,8 @@ const DropdownMenu = () => {
         <h2 className="mr-5 text-white font-bold text-4xl sm:text-5xl md:text-6xl">
           Kategooriad
         </h2>
-
         <button
-          onClick={handleCloseMenu}
+          onClick={onClose}
           className="text-white text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl hover:text-[#E31A7E]"
         >
           &times;
@@ -69,18 +65,6 @@ const DropdownMenu = () => {
           </>
         )}
       </ul>
-
-      {isLoggedIn && (
-        <div className="mt-12 flex justify-center">
-        </div>
-      )}
-
-      {isLoginVisible && (
-        <LoginRegister
-          isVisible={isLoginVisible}
-          onClose={() => setIsLoginVisible(false)}
-        />
-      )}
     </div>
   );
 };

@@ -43,6 +43,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 	book.Title = r.FormValue("title")
 	book.Description = r.FormValue("description")
 	book.Author = r.FormValue("author")
+	book.Category = r.FormValue("category")
 	book.Price, err = strconv.ParseFloat(r.FormValue("price"), 64)
 	if err != nil {
 		http.Error(w, "Invalid price", http.StatusBadRequest)
@@ -96,7 +97,7 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
 
 	rows, err := database.Db.Query(`
-		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at
+		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at, b.category
 		FROM books b
 		ORDER BY b.created_at DESC
 	`)
@@ -115,9 +116,10 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 			price       float64
 			picture     []byte
 			createdAt   time.Time
+			category    string
 		)
 
-		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt)
+		err := rows.Scan(&id, &title, &description, &price, &picture, &createdAt, &category)
 		if err != nil {
 			continue
 		}
@@ -134,6 +136,7 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 			"price":       price,
 			"picture":     pictureBase64,
 			"created_at":  createdAt.Format(time.RFC3339),
+			"category":    category,
 		}
 		books = append(books, book)
 	}
