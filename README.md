@@ -90,3 +90,13 @@ docker compose --file prod-docker-compose.yml up
 ## Baaskasutajade andmed
    1. Admin:admin
    2. Kasutaja:Parool123
+
+## Kasutatud tehnoloogiat:
+   - Frontend: Next js, tailwind css, typescript
+   - Backend: GoLang
+   - DB: PostgreSQL
+
+## Autorid
+   1. Martin Parts - Fullstack
+   2. Oliver Lapp - Frontend
+   3. Tristjan Lutter - Backend ja selle implementatsioon frontendis
