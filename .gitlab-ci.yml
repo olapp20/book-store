@@ -7,17 +7,30 @@ variables:
 
 build:
   stage: build
+  only:
+    - main # Run only on the 'main' branch
   script:
     - echo "Building Docker image..."
     - docker build -t $DOCKER_IMAGE ./frontend
     - docker build -t $DOCKER_IMAGE ./backend
-  only:
-    - main
 
 deploy:
   stage: deploy
-  script:
-    - echo "Deploying to server..."
-    - ssh ubuntu@172.21.13.78 "docker pull $DOCKER_IMAGE && docker-compose -f ./docker-compose.yml/prod_docker-compose.yml up -d"
   only:
-    - main
+    - main # Run only on the 'main' branch
+  before_script:
+    # Create the private key file from the variable
+    - mkdir -p /root/.ssh/
+    - echo "$SSH_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa # Set proper permissions for the key
+    # Add the host to known_hosts to prevent verification prompts
+    - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
+  script:
+    # Run deployment commands via SSH
+    - ssh ubuntu@$SSH_HOST << 'EOF'
+        cd /srv/protodude/
+        git restore .
+        git pull
+        docker pull $DOCKER_IMAGE # Pull the latest Docker image
+        docker compose up -d --build
+      EOF
