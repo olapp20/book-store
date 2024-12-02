@@ -1,0 +1,42 @@
+# Build stage
+FROM node:20.10-alpine AS builder
+
+WORKDIR /app
+
+# Install dependencies
+COPY package.json package-lock.json ./
+RUN \
+  if [ -f package-lock.json ]; then npm ci; \
+  else echo "Lockfile not found." && exit 1; \
+  fi
+
+# Copy source files
+COPY src ./src
+COPY public ./public
+COPY next.config.ts .
+COPY tsconfig.json .
+COPY tailwind.config.ts .
+COPY postcss.config.mjs .
+
+# Build the production version of the app
+RUN npm run build
+
+# Production stage
+FROM node:20.10-alpine AS runner
+
+WORKDIR /app
+
+# Copy the build output from the builder stage
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.ts ./
+
+# Set production environment
+ENV NODE_ENV=production
+
+# Expose the port Next.js listens on
+EXPOSE 3000
+
+# Run the application in production mode
+CMD ["npm", "start"]

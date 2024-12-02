@@ -4,27 +4,29 @@ import Offer from '../../components/product_view/offer';
 import Header from '../../components/header';
 import Footer from '../../components/footer/footer';
 import { useLoginService } from '../../components/login/login_service';
-import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { Book } from '@/components/models/book';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/compat/router';
 
 export default function ProductViewPage() {
     const { isLoggedIn, handleLoginLogout } = useLoginService();
-    const searchParams = useSearchParams();
-    const bookID = searchParams.get("bookID") || "Error";
+    const router = useRouter();
+    const searchParams = new URLSearchParams(router?.asPath.split('?')[1]);
 
     const [book, setBook] = useState<Book | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
+        const bookID = searchParams.get("bookID") || "Error";
         if (bookID !== "Error") {
             fetchBookByID(bookID);
         } else {
             setError("Invalid book ID.");
             setLoading(false);
         }
-    }, [bookID]);
+    }, [searchParams]);
 
     const fetchBookByID = async (id: string) => {
         try {

@@ -110,17 +110,15 @@ const Book: NextPage = () => {
                     <TextField fieldPrompt='Kirjeldus' setInput={setDescription} />
                     <TextField 
                         fieldPrompt='Hind' 
-                        setInput={(value) => {
-                            const parsedValue = parseFloat(value);
+                        setInput={(value: string) => {
+                            const filteredValue = value.replace(/[^0-9.-]+/g, "");
+                            const parsedValue = parseFloat(filteredValue);
                             if (!isNaN(parsedValue)) {
                                 setPrice(parsedValue);
                             } else {
                                 setPrice(undefined);
                             }
                         }} 
-                        inputType="number"
-                        step="0.01"
-                        value={price?.toString() || ''}
                     />
                     <div className="flex flex-col gap-2">
                         <label className="text-lg">Pilt</label>

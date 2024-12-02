@@ -78,7 +78,7 @@ const DropdownMenu = () => {
       {isLoginVisible && (
         <LoginRegister
           isVisible={isLoginVisible}
-          onClose={closeLoginPopup}
+          onClose={() => setIsLoginVisible(false)}
         />
       )}
     </div>
