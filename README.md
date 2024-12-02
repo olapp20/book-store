@@ -61,3 +61,8 @@ Projekti käivitamiseks Docker Compose abil:
    ```bash
    docker compose down
    ```
+
+
+## Baaskasutajade andmed
+   1. Admin:admin
+   2. Kasutaja:Parool123
