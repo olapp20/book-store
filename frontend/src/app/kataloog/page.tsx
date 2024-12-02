@@ -13,8 +13,9 @@ const CatalogPage = () => {
   const [books, setBooks] = useState<Book[]>([]); // Store fetched books
   const [error, setError] = useState<string | null>(null); // Handle errors
 
-  // Function to extract catalog name from the URL
+  // Function to extract catalog name from the URL that works on both client and server
   const getCatalogNameFromURL = () => {
+    if (typeof window === 'undefined') return null;
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get("catalogName");
   };
@@ -25,7 +26,7 @@ const CatalogPage = () => {
     if (catalogNameFromURL && catalogNameFromURL !== catalogName) {
       setCatalogName(catalogNameFromURL); // Update catalog name if it's different from current state
     }
-  }, [window.location.search]); // Dependency on window.location.search to watch for URL changes
+  }, [typeof window !== 'undefined' && window.location.search]); // Safe dependency check
 
   // Fetch books when catalogName changes
   useEffect(() => {
