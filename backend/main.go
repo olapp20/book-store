@@ -38,7 +38,8 @@ func main() {
 	// Create tables (if needed)
 	database.CreateTables()
 	// Create default admin user
-	database.CreateDefaultAdminUser()
+	database.CreateDefaultUser(0, "Admin", "admin")
+	database.CreateDefaultUser(1, "Kasutaja", "Parool123")
 	// Fill book tables (if needed)
 	database.FillBooksTable("databaseData")
 

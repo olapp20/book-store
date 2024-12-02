@@ -122,10 +122,10 @@ func createTableSQL(tablename string) {
 	}
 }
 
-func CreateDefaultAdminUser() {
+func CreateDefaultUser(id int, username string, password string) {
 	var exists bool
-	query := "SELECT EXISTS (SELECT FROM users WHERE id = 0)"
-	err := Db.QueryRow(query).Scan(&exists)
+	query := "SELECT EXISTS (SELECT FROM users WHERE id = $1)"
+	_, err := Db.Exec(query, id)
 
 	if err != nil {
 		log.Printf("Error checking if default admin user exists: %v", err)
@@ -133,12 +133,12 @@ func CreateDefaultAdminUser() {
 	}
 
 	if !exists {
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte("admin"), bcrypt.DefaultCost)
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 		if err != nil {
 			log.Fatalf("Error hashing default admin password: %v", err)
 		}
 
-		_, err = Db.Exec(`INSERT INTO users (id, username, password_hash) VALUES (0, 'admin', $1)`, hashedPassword)
+		_, err = Db.Exec(`INSERT INTO users (id, username, password_hash) VALUES ($1, $2, $3)`, id, username, string(hashedPassword))
 		if err != nil {
 			log.Fatalf("Error creating default admin user: %v", err)
 		} else {
