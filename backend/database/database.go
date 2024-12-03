@@ -53,10 +53,11 @@ func GetSqlErrNoRows() error {
 
 func ConnectToDatabase() {
 	// Use environment variables from docker-compose
-	connStr := fmt.Sprintf("user=%s password=%s dbname=%s host=postgres sslmode=disable",
+	connStr := fmt.Sprintf("user=%s password=%s dbname=%s host=%s sslmode=disable",
 		os.Getenv("POSTGRES_USER"),
 		os.Getenv("POSTGRES_PASSWORD"),
-		os.Getenv("POSTGRES_DB"))
+		os.Getenv("POSTGRES_DB"),
+		os.Getenv("POSTGRES_HOST"))
 
 	var err error
 	Db, err = sql.Open("postgres", connStr)
@@ -139,7 +140,13 @@ func CreateDefaultUser(id int, username string, password string) {
 			return
 		}
 
-		_, err = Db.Exec(`INSERT INTO users (id, username, password_hash) VALUES ($1, $2, $3)`, id, username, string(hashedPassword))
+		user := models.User{
+			ID:           id,
+			Username:     username,
+			PasswordHash: string(hashedPassword),
+		}
+
+		err = insertUserIntoDatabase(user)
 		if err != nil {
 			log.Printf("Error creating default admin user: %v", err)
 		} else {

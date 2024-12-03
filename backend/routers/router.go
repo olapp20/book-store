@@ -5,6 +5,7 @@ import (
 	"backend/utils"
 	"encoding/json"
 	"net/http"
+	"os"
 
 	"github.com/gorilla/sessions"
 )
@@ -19,7 +20,7 @@ func SetupRoutes(store *sessions.CookieStore) {
 	})
 	http.HandleFunc("/addBook", func(w http.ResponseWriter, r *http.Request) {
 		// Set CORS headers
-		utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type, Accept, Content-Length")
+		utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type, Accept, Content-Length")
 		if r.Method == "OPTIONS" {
 			w.WriteHeader(http.StatusOK)
 			return
@@ -35,7 +36,7 @@ func SetupRoutes(store *sessions.CookieStore) {
 	// Add default route with CORS headers
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// Set CORS headers
-		utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+		utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
 
 		// Prepare and send JSON response
 		response := map[string]string{"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}

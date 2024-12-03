@@ -64,7 +64,7 @@ func scrapeCategory(categoryURL string, category string) []models.Book {
 			// Append the book to the books slice
 			books = append(books, bookDetails)
 			bookCount++ // Increment the counter
-			fmt.Printf("book number: %s \n", bookCount)
+			fmt.Printf("book number: %d \n", bookCount)
 		}
 	})
 

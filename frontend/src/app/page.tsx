@@ -11,9 +11,8 @@ import FiftyImage from '../components/books/pictures/Fifty.jpg';
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [data, setData] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [isPopupVisible, setPopupVisible] = useState(false);
+  const [data] = useState<string | null>(null);
+  const [loading] = useState(false);
 
   useEffect(() => {
     // Check if user data exists in sessionStorage
@@ -30,28 +29,6 @@ export default function Home() {
       sessionStorage.removeItem('user');
     }
     setIsLoggedIn(!isLoggedIn);
-  };
-
-  const handleRequest = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("http://localhost:8080/");
-      const result = await response.json();
-      window.open(`${result.url}?autoplay=1`, "_blank");
-      setData(result);
-    } catch (error) {
-      
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const togglePopup = () => {
-    setPopupVisible((prev) => !prev);
-  };
-
-  const closePopup = () => {
-    setPopupVisible(false);
   };
   // Sample data for two books
   const books = [

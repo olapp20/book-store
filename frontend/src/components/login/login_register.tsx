@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, ChangeEvent, FormEvent, MouseEvent } from 'react';
-import Popup from '../popup/popup';
 
 interface LoginRegisterProps {
   isVisible: boolean;
@@ -24,7 +23,7 @@ const LoginForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch('http://localhost:8080/login', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -92,8 +91,32 @@ const RegisterForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Password validation
+    if (password.length < 8) {
+      setError('Parool peab olema vähemalt 8 tähemärki pikk');
+      return;
+    }
+
+    let hasUpper = false;
+    let hasLower = false;
+    let hasNumber = false;
+    let hasSpecial = false;
+
+    for (const char of password) {
+      if (/[A-Z]/.test(char)) hasUpper = true;
+      if (/[a-z]/.test(char)) hasLower = true;
+      if (/[0-9]/.test(char)) hasNumber = true;
+      if (/[^A-Za-z0-9]/.test(char)) hasSpecial = true;
+    }
+
+    if (!hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+      setError('Parool peab sisaldama vähemalt ühte suurtähte, väiketähte, numbrit ja erimärki');
+      return;
+    }
+
     try {
-      const response = await fetch('http://localhost:8080/register', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

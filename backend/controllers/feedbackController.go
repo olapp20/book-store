@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"net/http"
+	"os"
 	"time"
 
 	_ "github.com/lib/pq" // Import the PostgreSQL driver
@@ -14,7 +15,7 @@ import (
 
 func AddFeedback(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {

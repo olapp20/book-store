@@ -6,6 +6,7 @@ import (
 	"backend/utils"
 	"encoding/json"
 	"net/http"
+	"os"
 	"strings"
 	"unicode"
 
@@ -14,9 +15,11 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+var user models.User
+
 func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type, Accept, Content-Length")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -25,7 +28,6 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.Cookie
 	}
 
 	// Declare a variable of type User
-	var user models.User
 
 	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
 		http.Error(w, "Vigased andmed", http.StatusBadRequest)
@@ -96,7 +98,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.Cookie
 
 func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -112,16 +114,13 @@ func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieSto
 		return
 	}
 
-	var user struct {
-		ID           int
-		PasswordHash string
-	}
+	var user models.User
 
 	err := database.Db.QueryRow(`
-		SELECT id, password_hash 
+		SELECT id, password_hash, username
 		FROM users 
 		WHERE username = $1
-	`, creds.Username).Scan(&user.ID, &user.PasswordHash)
+	`, creds.Username).Scan(&user.ID, &user.PasswordHash, &user.Username)
 
 	if err == database.GetSqlErrNoRows() {
 		http.Error(w, "Vale kasutajanimi või parool", http.StatusUnauthorized)
@@ -138,7 +137,10 @@ func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieSto
 
 	w.Header().Set("Content-Type", "application/json")
 	sessionCreate(w, r, store, user.ID)
-	json.NewEncoder(w).Encode(map[string]int{"user_id": user.ID})
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"user_id":  user.ID,
+		"username": user.Username,
+	})
 }
 
 func sessionCreate(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore, userID int) {

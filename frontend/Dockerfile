@@ -17,4 +17,7 @@ COPY tsconfig.json .
 COPY tailwind.config.ts .
 COPY postcss.config.mjs .
 
+
+EXPOSE 3000
+
 CMD ["npm", "run", "dev"]
