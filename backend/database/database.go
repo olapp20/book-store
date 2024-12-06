@@ -125,7 +125,7 @@ func createTableSQL(tablename string) {
 func CreateDefaultUser(id int, username string, password string) {
 	var exists bool
 	query := "SELECT EXISTS (SELECT FROM users WHERE id = $1)"
-	_, err := Db.Exec(query, id)
+	err := Db.Exec(query, id).Scan(&exists)
 
 	if err != nil {
 		log.Printf("Error checking if default admin user exists: %v", err)
