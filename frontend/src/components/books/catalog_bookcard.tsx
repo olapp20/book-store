@@ -1,22 +1,25 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { Book } from '../models/book' 
+import NoImageAvailable from './pictures/No_image_available.png'
 
 const CatalogBookCard: React.FC<Book> = (book) => {
   return (
+    
     <Link href={{
       pathname: "/tootevaade",
       query: {
         bookID: book.id,
       },
     }} passHref>
+    
       <div className="flex flex-col items-center gap-4 cursor-pointer z-fold-card">
         {/* Book Image */}
         <div className="relative w-[120px] sm:w-[150px] md:w-[175px] lg:w-[200px] xl:w-[250px] h-[200px] sm:h-[250px] md:h-[300px] lg:h-[350px] xl:h-[400px]">
           <img
-            src={book.picture_url}
+            src={book.picture_url && book.picture_url !== '' ? book.picture_url : NoImageAvailable.src}
             alt={book.title}
             style={{
               width: "100%",
@@ -37,12 +40,13 @@ const CatalogBookCard: React.FC<Book> = (book) => {
             {book.author}
           </p>
           <p className="text-sm sm:text-base md:text-lg text-gray-800 font-medium mt-1">
-            {book.price}
+            {book.price + " €"}
           </p>
         </div>
       </div>
     </Link>
   );
+  
 };
 
 export default CatalogBookCard;

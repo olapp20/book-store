@@ -55,7 +55,6 @@ const CatalogPage = () => {
         category: book.category,
         price: book.price,
         picture_url: book.picture_url,
-        picture: book.picture,
         created_at: book.created_at,
       }));
       setBooks(booksData); // Update the books state with the fetched data
