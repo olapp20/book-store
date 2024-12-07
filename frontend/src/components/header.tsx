@@ -34,6 +34,7 @@ const Header: React.FC<HeaderProps> = ({ isLoggedIn, onLoginLogout }) => {
       setAuthPopupOpen(true);
     } else {
       onLoginLogout();
+      window.location.href = "/";
     }
   };
 
