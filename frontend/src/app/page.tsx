@@ -85,7 +85,6 @@ export default function Home() {
             </pre>
           </div>
         )}
-
         {/* Book cards section */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 md:gap-20">
           {books.map((book, index) => (

@@ -7,6 +7,5 @@ export interface Book {
     category: string;      // Category of the book (e.g., Fiction, Non-fiction)
     price: number;         // Price of the book (numeric with 2 decimal places)
     picture_url: string;    // URL to the book's cover image (string up to 255 characters)
-    picture: string;       // The picture of the book
     created_at: string;    // Timestamp when the book was created (ISO 8601 format)
   }

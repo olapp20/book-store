@@ -8,7 +8,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -28,8 +27,7 @@ var booksTableCreation = `CREATE TABLE IF NOT EXISTS books (
         description TEXT,
 		category TEXT,
         price DECIMAL(10, 2),
-		pictureURL VARCHAR(255),
-        picture BYTEA,
+		pictureURL TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );`
 var feedbackTableCreation = `CREATE TABLE IF NOT EXISTS feedback (

@@ -6,7 +6,6 @@ import (
 	"backend/utils"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -52,12 +51,11 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 
 	// Validate and parse user ID
 	userIDStr := r.FormValue("user_id")
-	fmt.Println("User ID:", userIDStr)
 	book.UserID, err = strconv.Atoi(userIDStr)
 	if err != nil || book.UserID < 0 {
-		userIDStr = "1"
+		// Set default user ID if invalid
+		book.UserID = 1
 	}
-	userIDStr = "1"
 
 	// Get picture file
 	file, _, err := r.FormFile("picture")
@@ -66,28 +64,35 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var pictureBytes []byte
+	var base64PictureWithPrefix string
 	if file != nil {
 		defer file.Close()
-		pictureBytes, err = io.ReadAll(file)
+		// Read the file into a byte slice
+		pictureBytes, err := io.ReadAll(file)
 		if err != nil {
 			http.Error(w, "Error reading picture file", http.StatusInternalServerError)
 			return
 		}
-	}
 
+		// Convert the byte slice to a Base64 string and add the data URI scheme
+		base64Picture := base64.StdEncoding.EncodeToString(pictureBytes)
+		base64PictureWithPrefix = "data:image/png;base64," + base64Picture
+	}
+	
+	// Insert the book into the database
 	var bookID int
 	err = database.Db.QueryRow(`
-		INSERT INTO books (user_id, title, author, description, category, price, picture, created_at)
+		INSERT INTO books (user_id, title, author, description, category, price, pictureURL, created_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
 		RETURNING id
-	`, book.UserID, book.Title, book.Author, book.Description, book.Category, book.Price, pictureBytes).Scan(&bookID)
+	`, book.UserID, book.Title, book.Author, book.Description, book.Category, book.Price, base64PictureWithPrefix).Scan(&bookID)
 
 	if err != nil {
 		http.Error(w, "Error creating book", http.StatusInternalServerError)
 		return
 	}
 
+	// Send back the ID of the created book
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]int{"book_id": bookID})
 }
@@ -97,7 +102,7 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
 
 	rows, err := database.Db.Query(`
-		SELECT b.id, b.title, b.description, b.price, b.picture, b.created_at, b.category
+		SELECT b.id, b.title, b.description, b.price, b.created_at, b.category
 		FROM books b
 		ORDER BY b.created_at DESC
 	`)
@@ -156,7 +161,7 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := `
-        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.picture, b.created_at
+        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.created_at
         FROM books b
         WHERE (b.title ILIKE $1 OR b.description ILIKE $1 OR b.category ILIKE $1 OR b.author ILIKE $1)
         ORDER BY b.created_at DESC
@@ -164,7 +169,7 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := database.Db.Query(query, "%"+tag+"%")
 	if err != nil {
-		http.Error(w, "Error fetching books", http.StatusInternalServerError)
+		http.Error(w, "Error scetching books", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -172,9 +177,8 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	var books []models.Book
 	for rows.Next() {
 		var book models.Book
-		var picture []byte // Handle raw picture bytes
 
-		err := rows.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &picture, &book.CreatedAt)
+		err := rows.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &book.CreatedAt)
 		if err != nil {
 			http.Error(w, "Error scanning book data", http.StatusInternalServerError)
 			return
@@ -193,6 +197,8 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(books)
 }
+
+
 func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
@@ -204,16 +210,15 @@ func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := `
-        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.picture, b.created_at
+        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.created_at
         FROM books b
         WHERE b.id = $1
     `
 
 	var book models.Book
-	var picture []byte // Handle raw picture bytes
 
 	row := database.Db.QueryRow(query, bookID)
-	err := row.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &picture, &book.CreatedAt)
+	err := row.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &book.CreatedAt)
 	if err != nil {
 		http.Error(w, "Error fetching book", http.StatusInternalServerError)
 		return

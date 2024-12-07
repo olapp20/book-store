@@ -11,7 +11,6 @@ type Book struct {
 	Description string    `json:"description"` // A description of the book
 	Category    string    `json:"category"`    // Book category
 	Price       float64   `json:"price"`       // The price of the book
-	Picture     []byte    `json:"picture"`     // The picture of the book
 	PictureURL  string    `json:"picture_url"` // URL for the book's picture
 	CreatedAt   time.Time `json:"created_at"`  // Timestamp of when the book was created
 }
