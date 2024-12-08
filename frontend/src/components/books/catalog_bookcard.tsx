@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { Book } from '../models/book' 
 import NoImageAvailable from './pictures/No_image_available.png'
