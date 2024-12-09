@@ -29,6 +29,8 @@ FROM alpine:latest
 COPY --from=builder ["/build/apiserver", "/apiserver"]
 #COPY migrations /migrations
 
+ARG FRONTEND_URL
+ENV FRONTEND_URL=${FRONTEND_URL}
 ARG PORT
 ENV PORT=${PORT}
 

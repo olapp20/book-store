@@ -7,6 +7,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"io"
+	"os"
+
 	"net/http"
 	"strconv"
 	"strings"
@@ -15,7 +17,7 @@ import (
 
 func AddBook(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "POST, OPTIONS", "Content-Type, Accept, Content-Length")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type, Accept, Content-Length")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -78,7 +80,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 		base64Picture := base64.StdEncoding.EncodeToString(pictureBytes)
 		base64PictureWithPrefix = "data:image/png;base64," + base64Picture
 	}
-	
+
 	// Insert the book into the database
 	var bookID int
 	err = database.Db.QueryRow(`
@@ -99,7 +101,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 
 func GetBooks(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
 
 	rows, err := database.Db.Query(`
 		SELECT b.id, b.title, b.description, b.price, b.created_at, b.category
@@ -152,7 +154,7 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 
 func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
 
 	tag := r.URL.Query().Get("tag")
 	if tag == "" {
@@ -198,10 +200,9 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(books)
 }
 
-
 func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
 
 	bookID := r.URL.Query().Get("id")
 	if bookID == "" {
