@@ -6,6 +6,7 @@ import (
 	"backend/utils"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -50,8 +51,9 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Validate and parse user ID
-	userIDStr := r.FormValue("user_id")
+	userIDStr := r.FormValue("userId")
 	book.UserID, err = strconv.Atoi(userIDStr)
+	fmt.Println(book.UserID)
 	if err != nil || book.UserID < 0 {
 		// Set default user ID if invalid
 		book.UserID = 1
@@ -78,7 +80,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 		base64Picture := base64.StdEncoding.EncodeToString(pictureBytes)
 		base64PictureWithPrefix = "data:image/png;base64," + base64Picture
 	}
-	
+
 	// Insert the book into the database
 	var bookID int
 	err = database.Db.QueryRow(`
@@ -197,7 +199,6 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(books)
 }
-
 
 func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
