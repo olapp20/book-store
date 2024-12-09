@@ -31,7 +31,7 @@ See on nähtav [siin](https://www.figma.com/design/ii4Au4bb6UUhOJA8nwB7RH/Untitl
 Kasutame lokaalselt terviksüsteemi käivitamiseks Dockerit ja selle konteineried. Selleks, et muuta käivitus lihtsaks ja tagada mugavus igal platvormil.  
 
 ### Käivitamise juhend
-1. Veenduge, et teie seadmel on installitud [git](https://git-scm.com/downloads) ja [Docker ja Docker Compose](https://www.docker.com/products/docker-desktop/).
+1. Veenduge, et teie seadmel on installitud ning uusimal versioonil [git](https://git-scm.com/downloads) ja [Docker ja Docker Compose](https://www.docker.com/products/docker-desktop/).
 
 2. Kloonige giti repo soovitud asukohta kasutades https'i:
    ```bash
@@ -52,14 +52,14 @@ Kasutame lokaalselt terviksüsteemi käivitamiseks Dockerit ja selle konteinerie
 
 4. Käivitage Docker Compose arendajale:
    ```bash
-   docker compose --file docker-compose.yml up
+   docker compose up
    ```
 
 5. Rakendus on nüüd kättesaadav aadressil `http://localhost:3000`
 
 6. Pärast suuremat muudatusi on soovitatav uuesti konteinerid ehitada:
    ```bash
-   docker compose --file docker-compose.yml up --build
+   docker compose up --build
    ```
 
 7. Ühe konkreetse konteineri taaskäivitamiseks kasuta käsku (nt backend):
@@ -79,7 +79,7 @@ Kõik ühes http kloonimine ja valmis versiooni käivitamine:
 git clone https://gitlab.cs.taltech.ee/maparp/prototuup-erialatutvustus.git
 cd prototuup-erialatutvustus
 cp .env.template .env
-docker compose --file docker-compose.yml up
+docker compose up
 ```
 
 
