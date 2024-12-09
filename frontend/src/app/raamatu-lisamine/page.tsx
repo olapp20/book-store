@@ -36,7 +36,6 @@ const Book: NextPage = () => {
             setErrorMessage(validationError);
             return;
         }
-    
         const formData = new FormData();
         formData.append('title', title);
         formData.append('author', author);

@@ -43,8 +43,17 @@ export const useLoginService = (): LoginService => {
       setIsLoggedIn(false);
       setUserId(null);
     } else {
+      const userData = sessionStorage.getItem('user');
+      if (userData) {
+        try {
+          const user = JSON.parse(userData);
+          setUserId(user.userId || null);
+        } catch (error) {
+          console.error('Failed to parse user data:', error);
+          setUserId(null);
+        }
+      }
       setIsLoggedIn(true);
-      // Assuming userId is set somewhere else in the application
     }
   };
 

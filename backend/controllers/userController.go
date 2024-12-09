@@ -90,8 +90,8 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.Cookie
 	// Set content type header first
 	w.Header().Set("Content-Type", "application/json")
 	sessionCreate(w, r, store, userID)
-	json.NewEncoder(w).Encode(map[string]int{"user_id": userID})
 	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(map[string]int{"user_id": userID})
 }
 
 func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {

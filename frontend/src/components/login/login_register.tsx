@@ -36,6 +36,7 @@ const LoginForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
         const data = await response.json();
         sessionStorage.setItem('user', JSON.stringify({
           username: data.username,
+          userId: data.user_id,
           isLoggedIn: true,
         }));
         console.log('Sisselogimine õnnestus');
@@ -105,6 +106,7 @@ const RegisterForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
         const data = await response.json();
         sessionStorage.setItem('user', JSON.stringify({
           username: data.username,
+          userId: data.user_id,
           isLoggedIn: true,
         }));
         console.log('Registreerimine õnnestus');
