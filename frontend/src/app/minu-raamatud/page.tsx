@@ -1,4 +1,5 @@
-"use client"
+"use client";
+
 import { useEffect, useState } from "react";
 import MyBookRow from "../../components/books/MyBookRow";
 import { Book } from "../../components/models/book";
@@ -6,98 +7,80 @@ import Header from "../../components/header";
 import Footer from "../../components/footer/footer";
 
 const MyBooksPage: React.FC = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); // Track login state
-  const [userID, setUserID] = useState<string | null>(null); // Store the userID
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userID, setUserID] = useState<string | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Check if the user is logged in and fetch userID from sessionStorage
   useEffect(() => {
+    // Retrieve user data from sessionStorage
     const userData = sessionStorage.getItem("user");
     if (userData) {
       const user = JSON.parse(userData);
       setIsLoggedIn(user.isLoggedIn);
-      setUserID(user.userID); // Assuming userID is stored in the session
+      setUserID(user.userID);
+    } else {
+      setIsLoggedIn(false);
+      setUserID(null);
     }
   }, []);
 
-  // Fetch the books for the logged-in user
-  const fetchUserBooks = async () => {
-    if (!isLoggedIn) {
-      setError("You must be logged in to view your books.");
-      setLoading(false);
-      return;
-    }
-
-    if (!userID) {
-      setError("User ID is not available.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const response = await fetch(`http://localhost:8080/getUserBooks?user_id=${userID}`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch books.");
-      }
-      const data: Book[] = await response.json();
-      setBooks(data);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to load your books.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch books when the component mounts or userID changes
   useEffect(() => {
+    // Fetch user books when logged in and userID is available
+    const fetchUserBooks = async () => {
+      if (!userID) return;
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(`http://localhost:8080/GetBooksByUserID?user_id=${userID}`);
+        if (!response.ok) {
+          throw new Error(`Error fetching books: ${response.status}`);
+        }
+        const data: Book[] = await response.json();
+        setBooks(data);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load your books.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
     if (isLoggedIn && userID) {
       fetchUserBooks();
     }
   }, [isLoggedIn, userID]);
 
-  const handleEdit = (bookId: number) => {
-    console.log(`Edit book with ID: ${bookId}`);
-    // You can navigate to an edit page or show a modal to edit the book
+  const handleEditBook = (bookID: number) => {
+    console.log(`Edit book with ID: ${bookID}`);
+    // Add navigation or edit logic
   };
 
-  const handleDelete = async (bookId: number) => {
+  const handleDeleteBook = async (bookID: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/deleteBook?id=${bookId}`, {
+      const response = await fetch(`http://localhost:8080/deleteBook?id=${bookID}`, {
         method: "DELETE",
       });
       if (!response.ok) {
-        throw new Error("Failed to delete book");
+        throw new Error("Failed to delete the book.");
       }
-      setBooks(books.filter((book) => book.id !== bookId));
+      setBooks(books.filter((book) => book.id !== bookID));
     } catch (err) {
       console.error(err);
       setError("Failed to delete the book.");
     }
   };
 
-  // Handle login/logout
-  const handleLoginLogout = () => {
-    if (isLoggedIn) {
-      sessionStorage.removeItem("user");
-    }
-    setIsLoggedIn(!isLoggedIn);
-  };
-
-  // Loading and error states
   if (loading) return <p className="text-center py-10 text-gray-600">Loading...</p>;
   if (error) return <p className="text-center py-10 text-red-600">{error}</p>;
 
   return (
     <div className="max-w-[1920px] mx-auto min-h-screen flex flex-col bg-gray-50">
-      <Header isLoggedIn={isLoggedIn} onLoginLogout={handleLoginLogout} />
-
+      <Header isLoggedIn={isLoggedIn} onLoginLogout={() => setIsLoggedIn(!isLoggedIn)} />
       <main className="flex-grow px-4 py-8">
         <h1 className="text-2xl font-bold text-center text-gray-800 mb-6">Minu raamatud</h1>
-
-        {/* Display message if no books */}
         {books.length === 0 ? (
           <p className="text-center text-gray-600">Lisatud raamatud puuduvad.</p>
         ) : (
@@ -106,14 +89,13 @@ const MyBooksPage: React.FC = () => {
               <MyBookRow
                 key={book.id}
                 book={book}
-                onEdit={() => handleEdit(book.id)}
-                onDelete={() => handleDelete(book.id)}
+                onEdit={() => handleEditBook(book.id)}
+                onDelete={() => handleDeleteBook(book.id)}
               />
             ))}
           </div>
         )}
       </main>
-
       <Footer />
     </div>
   );

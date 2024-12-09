@@ -31,6 +31,7 @@ func SetupRoutes(store *sessions.CookieStore) {
 	http.HandleFunc("/getBooksByTag", controllers.GetBooksByTag)
 	http.HandleFunc("/addFeedback", controllers.AddFeedback)
 	http.HandleFunc("/getFeedback", controllers.GetFeedback)
+	http.HandleFunc("/GetBooksByUserID", controllers.GetBooksByUserID)
 
 	// Add default route with CORS headers
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

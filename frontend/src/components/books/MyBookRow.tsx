@@ -12,7 +12,13 @@ const MyBookRow: React.FC<MyBookRowProps> = ({ book, onEdit, onDelete }) => {
     <div className="flex flex-col md:flex-row items-center justify-between bg-gray-100 border border-pink-200 rounded-lg p-4 gap-6">
       {/* Book Image */}
       <div className="relative w-24 h-36 md:w-32 md:h-48">
-        <Image src={book.picture_url} alt={book.title} layout="fill" objectFit="cover" className="rounded-md" />
+        <Image
+          src={book.picture_url}
+          alt={book.title}
+          layout="fill"
+          objectFit="cover"
+          className="rounded-md"
+        />
       </div>
 
       {/* Book Details */}
