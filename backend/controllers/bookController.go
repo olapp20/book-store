@@ -78,7 +78,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 		base64Picture := base64.StdEncoding.EncodeToString(pictureBytes)
 		base64PictureWithPrefix = "data:image/png;base64," + base64Picture
 	}
-	
+
 	// Insert the book into the database
 	var bookID int
 	err = database.Db.QueryRow(`
@@ -198,7 +198,6 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(books)
 }
 
-
 func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
 	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
@@ -227,4 +226,52 @@ func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	// Send JSON response
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(book)
+}
+
+func GetBooksForUser(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+
+	// Get the user ID from the request
+	userID := r.URL.Query().Get("user_id")
+	if userID == "" {
+		http.Error(w, "User ID required", http.StatusBadRequest)
+		return
+	}
+
+	// Convert userID from string to int
+	userIDInt, err := strconv.Atoi(userID)
+	if err != nil {
+		http.Error(w, "Invalid User ID format", http.StatusBadRequest)
+		return
+	}
+
+	// Query the database for all books for the user
+	query := `
+        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.created_at
+        FROM books b
+        WHERE b.user_id = $1
+    `
+
+	rows, err := database.Db.Query(query, userIDInt)
+	if err != nil {
+		http.Error(w, "Error fetching books", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	var books []models.Book
+	for rows.Next() {
+		var book models.Book
+		err := rows.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &book.CreatedAt)
+		if err != nil {
+			http.Error(w, "Error reading books", http.StatusInternalServerError)
+			return
+		}
+		books = append(books, book)
+	}
+
+	// Send JSON response even if there are no books
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(books)
 }
