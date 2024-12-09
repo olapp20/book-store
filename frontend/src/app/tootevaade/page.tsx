@@ -30,7 +30,7 @@ export default function ProductViewPage() {
   const fetchBookByID = async (id: string) => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:8080/getBookByID?id=${encodeURIComponent(id)}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/getBookByID?id=${encodeURIComponent(id)}`);
       if (!response.ok) throw new Error("Failed to fetch book.");
       const bookData: Book = await response.json();
       setBook(bookData);

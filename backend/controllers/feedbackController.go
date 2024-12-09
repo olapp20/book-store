@@ -1,13 +1,13 @@
 package controllers
 
 import (
+	"backend/config"
 	"backend/database"
 	"backend/models"
 	"backend/utils"
 	"database/sql"
 	"encoding/json"
 	"net/http"
-	"os"
 	"time"
 
 	_ "github.com/lib/pq" // Import the PostgreSQL driver
@@ -15,7 +15,7 @@ import (
 
 func AddFeedback(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "POST, OPTIONS", "Content-Type")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -54,7 +54,7 @@ func AddFeedback(w http.ResponseWriter, r *http.Request) {
 
 func GetFeedback(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "GET", "Content-Type")
 
 	rows, err := database.Db.Query(`
 		SELECT f.id, f.likes, f.dislikes, f.recommendation, f.created_at, u.username

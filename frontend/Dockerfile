@@ -17,4 +17,6 @@ COPY tsconfig.json .
 COPY tailwind.config.ts .
 COPY postcss.config.mjs .
 
+ENV NEXT_PUBLIC_BACKEND_URL=${BACKEND_URL}
+
 CMD ["npm", "run", "dev"]

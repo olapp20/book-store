@@ -1,12 +1,12 @@
 package controllers
 
 import (
+	"backend/config"
 	"backend/database"
 	"backend/models"
 	"backend/utils"
 	"encoding/json"
 	"net/http"
-	"os"
 	"strings"
 	"unicode"
 
@@ -17,7 +17,7 @@ import (
 
 func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "POST, OPTIONS", "Content-Type")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -97,7 +97,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, store *sessions.Cookie
 
 func LoginUser(w http.ResponseWriter, r *http.Request, store *sessions.CookieStore) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "POST, OPTIONS", "Content-Type")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {

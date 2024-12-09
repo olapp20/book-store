@@ -43,7 +43,7 @@ export default function Home() {
   
       // Fetch books sequentially for each random ID
       const bookPromises = randomIds.map(async (id) => {
-        const response = await fetch(`http://localhost:8080/getBookByID?id=${id}`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/getBookByID?id=${id}`);
         if (!response.ok) {
           throw new Error(`Failed to fetch book with ID: ${id}`);
         }

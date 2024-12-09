@@ -40,7 +40,7 @@ const CatalogPage = () => {
     setError(null); // Reset error state
     try {
       const response = await fetch(
-        `http://localhost:8080/getBooksByTag?tag=${encodeURIComponent(tag)}`
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/getBooksByTag?tag=${encodeURIComponent(tag)}`
       );
       if (!response.ok) {
         throw new Error("Failed to fetch books");

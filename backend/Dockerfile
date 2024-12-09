@@ -29,13 +29,11 @@ FROM alpine:latest
 COPY --from=builder ["/build/apiserver", "/apiserver"]
 #COPY migrations /migrations
 
-ARG FRONTEND_URL
-ENV FRONTEND_URL=${FRONTEND_URL}
-ARG PORT
-ENV PORT=${PORT}
-
 # Add a health check to ensure the database is ready before starting the server
 HEALTHCHECK CMD nc -z localhost 5432 || exit 1
 
+# Set environment variables
+ENV FRONTEND_URL=${FRONTEND_URL}
+ENV BACKEND_PORT=${BACKEND_PORT}
 # Command to run when starting the container.
 ENTRYPOINT ["/apiserver"]

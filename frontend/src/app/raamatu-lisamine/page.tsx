@@ -53,7 +53,7 @@ const Book: NextPage = () => {
         }
     
         try {
-            const response = await fetch('http://localhost:8080/addBook', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/addBook`, {
                 method: 'POST',
                 body: formData,
             });

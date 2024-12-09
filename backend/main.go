@@ -1,12 +1,12 @@
 package main
 
 import (
+	"backend/config"
 	"backend/database"
 	"backend/routers"
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 
 	"github.com/gorilla/sessions"
 )
@@ -14,11 +14,9 @@ import (
 var store *sessions.CookieStore
 
 func init() {
+
 	// Initialize session store with secret key
-	sessionSecret := os.Getenv("SESSION_SECRET")
-	if sessionSecret == "" {
-		sessionSecret = "your-secret-key" // Default secret key for development
-	}
+	sessionSecret := config.LoadConfig().SessionSecret
 	store = sessions.NewCookieStore([]byte(sessionSecret))
 
 	// Configure session store
@@ -33,6 +31,7 @@ func init() {
 
 func main() {
 
+	port := config.LoadConfig().BackendPort
 	// Connect to PostgreSQL database
 	database.ConnectToDatabase()
 	// Create tables (if needed)
@@ -45,11 +44,6 @@ func main() {
 
 	// Setup routes
 	routers.SetupRoutes(store)
-
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
 
 	fmt.Printf("Server started on port %s\n", port)
 	log.Fatal(http.ListenAndServe(":"+port, nil))

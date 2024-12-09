@@ -1,13 +1,13 @@
 package controllers
 
 import (
+	"backend/config"
 	"backend/database"
 	"backend/models"
 	"backend/utils"
 	"encoding/base64"
 	"encoding/json"
 	"io"
-	"os"
 
 	"net/http"
 	"strconv"
@@ -17,7 +17,7 @@ import (
 
 func AddBook(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "POST, OPTIONS", "Content-Type, Accept, Content-Length")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "POST, OPTIONS", "Content-Type, Accept, Content-Length")
 
 	// Handle preflight request
 	if r.Method == "OPTIONS" {
@@ -101,7 +101,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 
 func GetBooks(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "GET", "Content-Type")
 
 	rows, err := database.Db.Query(`
 		SELECT b.id, b.title, b.description, b.price, b.created_at, b.category
@@ -154,7 +154,7 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 
 func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "GET", "Content-Type")
 
 	tag := r.URL.Query().Get("tag")
 	if tag == "" {
@@ -202,7 +202,7 @@ func GetBooksByTag(w http.ResponseWriter, r *http.Request) {
 
 func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	// Set CORS headers
-	utils.SetCustomCORSHeaders(w, os.Getenv("FRONTEND_URL"), "GET", "Content-Type")
+	utils.SetCustomCORSHeaders(w, config.LoadConfig().FrontendURL, "GET", "Content-Type")
 
 	bookID := r.URL.Query().Get("id")
 	if bookID == "" {

@@ -24,7 +24,7 @@ const LoginForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch('http://localhost:8080/login', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -94,7 +94,7 @@ const RegisterForm: React.FC<FormProps> = ({ onClose, onLogin }) => {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch('http://localhost:8080/register', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
