@@ -50,7 +50,7 @@ func AddBook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Validate and parse user ID
-	userIDStr := r.FormValue("user_id")
+	userIDStr := r.FormValue("userId")
 	book.UserID, err = strconv.Atoi(userIDStr)
 	if err != nil || book.UserID < 0 {
 		// Set default user ID if invalid

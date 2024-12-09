@@ -18,7 +18,7 @@ services:
         - action: rebuild
           path: ./frontend/package.json
   postgres:
-    image: postgres:13
+    image: postgres:17
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
