@@ -19,7 +19,7 @@ export const useLoginService = (): LoginService => {
       try {
         const user = JSON.parse(userData);
         setIsLoggedIn(user.isLoggedIn);
-        setUserId(user.userId || null);
+        setUserId(user.userId !== undefined ? user.userId : null); // Check for undefined
       } catch (error) {
         console.error('Failed to parse user data:', error);
         setIsLoggedIn(false);
@@ -47,7 +47,7 @@ export const useLoginService = (): LoginService => {
       if (userData) {
         try {
           const user = JSON.parse(userData);
-          setUserId(user.userId || null);
+          setUserId(user.userId !== undefined ? user.userId : null); // Check for undefined
         } catch (error) {
           console.error('Failed to parse user data:', error);
           setUserId(null);
@@ -56,6 +56,22 @@ export const useLoginService = (): LoginService => {
       setIsLoggedIn(true);
     }
   };
+
+  // Ensure userId is correct when using useLoginService
+  useEffect(() => {
+    if (isLoggedIn && userId === null) {
+      const userData = sessionStorage.getItem('user');
+      if (userData) {
+        try {
+          const user = JSON.parse(userData);
+          setUserId(user.userId !== undefined ? user.userId : null); // Check for undefined
+        } catch (error) {
+          console.error('Failed to parse user data:', error);
+          setUserId(null);
+        }
+      }
+    }
+  }, [isLoggedIn, userId]);
 
   return {
     isLoggedIn,

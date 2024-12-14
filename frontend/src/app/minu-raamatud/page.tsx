@@ -8,7 +8,7 @@ import Footer from "../../components/footer/footer";
 
 const MyBooksPage: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userID, setUserID] = useState<string | null>(null);
+  const [userID, setUserID] = useState<number | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -17,9 +17,16 @@ const MyBooksPage: React.FC = () => {
     // Retrieve user data from sessionStorage
     const userData = sessionStorage.getItem("user");
     if (userData) {
-      const user = JSON.parse(userData);
-      setIsLoggedIn(user.isLoggedIn);
-      setUserID(user.userID);
+      try {
+        const user = JSON.parse(userData);
+        setIsLoggedIn(user.isLoggedIn);
+        setUserID(user.userId !== undefined ? user.userId : null); // Check for undefined
+      } catch (error) {
+        console.error('Failed to parse user data:', error);
+        setIsLoggedIn(false);
+        setUserID(null);
+        sessionStorage.removeItem('user'); // Clear corrupted data
+      }
     } else {
       setIsLoggedIn(false);
       setUserID(null);
@@ -29,7 +36,7 @@ const MyBooksPage: React.FC = () => {
   useEffect(() => {
     // Fetch user books when logged in and userID is available
     const fetchUserBooks = async () => {
-      if (!userID) return;
+      if (userID === null) return;
       setLoading(true);
       setError("");
 
@@ -48,7 +55,7 @@ const MyBooksPage: React.FC = () => {
       }
     };
 
-    if (isLoggedIn && userID) {
+    if (isLoggedIn && userID !== null) {
       fetchUserBooks();
     }
   }, [isLoggedIn, userID]);

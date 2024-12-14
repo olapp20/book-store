@@ -229,6 +229,9 @@ func GetBookByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetBooksByUserID(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+
 	userID := r.URL.Query().Get("user_id")
 	if userID == "" {
 		http.Error(w, "User ID required", http.StatusBadRequest)
@@ -258,7 +261,14 @@ func GetBooksByUserID(w http.ResponseWriter, r *http.Request) {
 		books = append(books, book)
 	}
 
+	if err = rows.Err(); err != nil {
+		http.Error(w, "Error iterating books", http.StatusInternalServerError)
+		return
+	}
+
 	// Send JSON response
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(books)
+	if err := json.NewEncoder(w).Encode(books); err != nil {
+		http.Error(w, "Error encoding response", http.StatusInternalServerError)
+	}
 }
