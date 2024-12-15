@@ -272,3 +272,29 @@ func GetBooksByUserID(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Error encoding response", http.StatusInternalServerError)
 	}
 }
+
+func DeleteBook(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000") // Allow requests from frontend
+	w.Header().Set("Access-Control-Allow-Methods", "DELETE")               // Allow DELETE method
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")         // Allow content-type header
+
+	// Get the book ID from the query parameter
+	bookID := r.URL.Query().Get("id")
+	if bookID == "" {
+		http.Error(w, "ID parameter required", http.StatusBadRequest)
+		return
+	}
+
+	// Perform deletion from the database
+	_, err := database.Db.Exec("DELETE FROM books WHERE id = $1", bookID)
+	if err != nil {
+		http.Error(w, "Failed to delete the book", http.StatusInternalServerError)
+		return
+	}
+
+	// Send success response with a 200 status code
+	w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"message": "Book deleted successfully"})
+}
