@@ -227,3 +227,74 @@ func GetBookByID(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(book)
 }
+
+func GetBooksByUserID(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	utils.SetCustomCORSHeaders(w, "http://localhost:3000", "GET", "Content-Type")
+
+	userID := r.URL.Query().Get("user_id")
+	if userID == "" {
+		http.Error(w, "User ID required", http.StatusBadRequest)
+		return
+	}
+
+	query := `
+        SELECT b.id, b.user_id, b.title, b.author, b.description, b.category, b.price, b.pictureurl, b.created_at
+        FROM books b
+        WHERE b.user_id = $1
+    `
+
+	rows, err := database.Db.Query(query, userID)
+	if err != nil {
+		http.Error(w, "Error fetching books", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	var books []models.Book
+	for rows.Next() {
+		var book models.Book
+		if err := rows.Scan(&book.ID, &book.UserID, &book.Title, &book.Author, &book.Description, &book.Category, &book.Price, &book.PictureURL, &book.CreatedAt); err != nil {
+			http.Error(w, "Error scanning books", http.StatusInternalServerError)
+			return
+		}
+		books = append(books, book)
+	}
+
+	if err = rows.Err(); err != nil {
+		http.Error(w, "Error iterating books", http.StatusInternalServerError)
+		return
+	}
+
+	// Send JSON response
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(books); err != nil {
+		http.Error(w, "Error encoding response", http.StatusInternalServerError)
+	}
+}
+
+func DeleteBook(w http.ResponseWriter, r *http.Request) {
+	// Set CORS headers
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000") // Allow requests from frontend
+	w.Header().Set("Access-Control-Allow-Methods", "DELETE")               // Allow DELETE method
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")         // Allow content-type header
+
+	// Get the book ID from the query parameter
+	bookID := r.URL.Query().Get("id")
+	if bookID == "" {
+		http.Error(w, "ID parameter required", http.StatusBadRequest)
+		return
+	}
+
+	// Perform deletion from the database
+	_, err := database.Db.Exec("DELETE FROM books WHERE id = $1", bookID)
+	if err != nil {
+		http.Error(w, "Failed to delete the book", http.StatusInternalServerError)
+		return
+	}
+
+	// Send success response with a 200 status code
+	w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"message": "Book deleted successfully"})
+}
